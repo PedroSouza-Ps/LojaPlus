@@ -1,0 +1,125 @@
+name: LojaPlus
+version: '4.1.0'
+main: br.lojaplus.LojaPlus
+api-version: '1.13'
+description: Loja do servidor, lojas dos jogadores e dinheiro próprio, para Java e Bedrock
+softdepend: [Vault, Essentials, floodgate]
+commands:
+  p:
+    description: Mostra os comandos do plugin
+    usage: /<command> <comando>
+  pvalorinv:
+    description: Mostra quanto vale o seu inventário, sem vender
+    usage: /<command>
+    permission: lojaplus.valorinv
+  plimitevenda:
+    description: Mostra quanto você já ganhou vendendo hoje
+    usage: /<command>
+    permission: lojaplus.limitevenda
+  ploja:
+    description: Abre as lojas do servidor e dos jogadores
+    usage: /<command> [jogador | servidor [secao]]
+    permission: lojaplus.mercado.comprar
+  pminhaloja:
+    description: Abre o menu para cuidar da sua loja
+    usage: /<command>
+    permission: lojaplus.mercado.vender
+  pcriarloja:
+    description: Cria a sua loja
+    usage: /<command>
+    permission: lojaplus.mercado.vender
+  padditem:
+    description: Anuncia o item da sua mão (preço por unidade)
+    usage: /<command> <quantidade> <preço por unidade>
+    permission: lojaplus.mercado.vender
+  plistaritem:
+    description: Mostra os seus anúncios e os ids
+    usage: /<command>
+    permission: lojaplus.mercado.vender
+  preporitem:
+    description: Repõe o estoque de um anúncio
+    usage: /<command> <id> [quantidade]
+    permission: lojaplus.mercado.vender
+  premoveitem:
+    description: Tira um anúncio e devolve o estoque
+    usage: /<command> <id>
+    permission: lojaplus.mercado.vender
+  premoverloja:
+    description: Apaga a sua loja e devolve os itens
+    usage: /<command> confirmar
+    permission: lojaplus.mercado.vender
+  precolher:
+    description: Pega os itens que a equipe tirou da sua loja
+    usage: /<command>
+    permission: lojaplus.mercado.recolher
+  psaldo:
+    description: Mostra o seu dinheiro ou o de outro jogador
+    usage: /<command> [jogador]
+    permission: lojaplus.dinheiro
+  ppagar:
+    description: Envia dinheiro para outro jogador
+    usage: /<command> <jogador> <valor>
+    permission: lojaplus.dinheiro
+  ptop:
+    description: Mostra os jogadores mais ricos
+    usage: /<command>
+    permission: lojaplus.dinheiro
+  pdinheiro:
+    description: Cuida do dinheiro e muda o nome da moeda
+    usage: /<command> <dar | tirar | definir | nome | inicial | formato | ver> ...
+    permission: lojaplus.admin
+  peconomia:
+    description: Muda o dinheiro de todos os jogadores
+    usage: /<command> [dar | aumentar | diminuir] [valor] [confirmar]
+    permission: lojaplus.admin
+  pvender:
+    description: Vende itens para o servidor
+    usage: /<command> [tudo | mao | item] [quantidade]
+    permission: lojaplus.vender
+  peditar:
+    description: Edita a loja do servidor
+    usage: /<command> <criarsecao | removersecao | additem | preco | desativar | ativar | desativados | removeitem | reajustar> ...
+    permission: lojaplus.admin
+  pimportar:
+    description: Carrega o catálogo padrão ou o do EconomyShopGUI
+    usage: /<command> <padrao | economyshopgui> [confirmar]
+    permission: lojaplus.admin
+  padmin:
+    description: Cuida das lojas dos jogadores
+    usage: /<command> <ver | removeitem | removerloja | bloquear | desbloquear> <jogador> [id]
+    permission: lojaplus.admin
+  plojaplus:
+    description: Recarrega a configuração
+    usage: /<command> reload
+    permission: lojaplus.admin
+permissions:
+  lojaplus.mercado.comprar:
+    default: true
+  lojaplus.mercado.vender:
+    default: true
+  lojaplus.mercado.recolher:
+    default: true
+  lojaplus.dinheiro:
+    default: true
+  lojaplus.vender:
+    default: true
+  lojaplus.desconto.vip:
+    description: Paga menos na loja do servidor
+    default: false
+  lojaplus.bonus.vip:
+    description: Recebe mais ao vender para o servidor
+    default: false
+  lojaplus.valorinv:
+    default: true
+  lojaplus.limitevenda:
+    default: true
+  lojaplus.admin:
+    default: op
+  lojaplus.alertas:
+    default: op
+  lojaplus.limite.ignorar:
+    description: Vende sem limite diário
+    default: false
+  lojaplus.limite.vip:
+    description: Usa o limite do grupo vip
+    default: false

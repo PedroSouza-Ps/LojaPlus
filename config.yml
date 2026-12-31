@@ -1,0 +1,276 @@
+# Os itens e preços da loja do servidor ficam no arquivo loja-servidor.yml.
+
+# Dinheiro do servidor.
+dinheiro:
+  # auto    = usa o dinheiro de outro plugin (Vault), se houver; senão, o do próprio LojaPlus
+  # proprio = sempre o do LojaPlus. Com o Vault instalado, os outros plugins também passam a usá-lo
+  # vault   = só o de outro plugin
+  # Mudar isto exige reiniciar o servidor, e os saldos não passam de um para o outro.
+  modo: auto
+  # As opções abaixo também mudam pelo jogo: /pdinheiro nome, inicial e formato
+  nome-singular: "moeda"
+  nome-plural: "moedas"
+  # %valor% = número, %nome% = nome da moeda. Exemplo com símbolo: "$%valor%"
+  formato: "%valor% %nome%"
+  # false = só valores inteiros
+  centavos: true
+  # Quanto cada jogador recebe ao entrar pela primeira vez
+  saldo-inicial: 100
+
+# Quanto cada jogador pode ganhar por dia vendendo para o servidor.
+# Se uma venda passar do limite, ela é cancelada por inteiro e os itens ficam com o jogador.
+# Também dá para mudar pelo jogo: /plimitevenda ativar, desativar ou definir.
+limite-diario:
+  ativo: false
+  # Vazio = fuso horário do servidor
+  fuso-horario: "America/Sao_Paulo"
+  # "padrao" vale para todos. Os outros grupos exigem a permissão lojaplus.limite.<grupo>.
+  # Se o jogador tiver mais de um grupo, vale o maior limite.
+  # As moedas usam o mesmo nome do economy-provider: VAULT, PLAYER_POINTS, "GEMS_ECONOMY:Rubi"...
+  # Moeda que não aparece aqui não tem limite.
+  grupos:
+    padrao:
+      VAULT: 100000
+    vip:
+      VAULT: 250000
+
+# Avisa o console e quem tem lojaplus.alertas quando uma única venda atinge o valor.
+alerta-venda:
+  ativo: false
+  valores:
+    VAULT: 50000
+
+# Mercado entre jogadores: /ploja, /pcriarloja, /padditem, /plistaritem, /preporitem, /premoveitem, /premoverloja
+mercado:
+  # false = /ploja abre direto a loja do servidor (use assim no Lobby)
+  ativo: true
+  # O que o bloco de terra e /ploja servidor abrem:
+  #   ""     = a loja do próprio LojaPlus
+  #   outro  = o comando de outro plugin, sem a barra
+  comando-loja-servidor: ""
+  max-itens-por-loja: 27
+  # Preço por unidade
+  preco-minimo: 0.01
+  preco-maximo: 1000000
+  # Quanto o servidor retém de cada venda, em %
+  taxa-percentual: 0
+  itens-proibidos:
+    - BEDROCK
+    - BARRIER
+    - COMMAND_BLOCK
+
+# Quem joga pelo Bedrock (celular, console, Windows). Precisa do Floodgate NESTE servidor;
+# sem ele, o Bedrock usa os mesmos menus de baú do Java.
+bedrock:
+  # true = formulários nativos, com botões grandes e campo para digitar o preço
+  formularios: true
+
+# Vantagens por grupo na loja do servidor do LojaPlus, em %. O jogador precisa da permissão
+# lojaplus.desconto.<grupo> ou lojaplus.bonus.<grupo>. Se tiver mais de uma, vale a maior.
+loja-servidor:
+  # Vidro da moldura dos menus. Cada seção pode ter o seu, com "borda" no loja-servidor.yml
+  borda: BLACK_STAINED_GLASS_PANE
+  descontos:
+    vip: 10
+  bonus-venda:
+    vip: 10
+
+mensagens:
+  ajuda-titulo: "&6Comandos da loja:"
+  ajuda-linha: "&e%uso% &7- %descricao%"
+  recarregado: "&aLojaPlus recarregado."
+  so-jogador: "&cEste comando só funciona dentro do jogo."
+  valor-titulo: "&6Seu inventário na loja:"
+  valor-item: "&7- &f%quantidade%x %item%"
+  valor-total: "&6Total: &a%total%"
+  valor-vazio: "&cNenhum item do seu inventário pode ser vendido."
+  limite-sem: "&aVocê não tem limite diário de vendas."
+  limite-status: "&7Vendido hoje: &f%usado% &7de &f%limite%"
+  limite-atingido: "&cEsta venda de &f%venda% &cpassa do seu limite diário. Você ainda pode ganhar &f%restante% &choje."
+  alerta-venda: "&e[Loja] &f%jogador% &evendeu &f%quantidade% &eitens por &f%valor%"
+  mercado-desativado: "&cO mercado entre jogadores não funciona neste servidor."
+  erro-interno: "&cAlgo deu errado e nada foi alterado. Avise a equipe."
+  sem-moeda: "&cA moeda do mercado não está configurada. Avise a equipe."
+  criativo: "&cVocê não pode usar o mercado no modo criativo."
+  nenhuma-loja: "&eNenhuma loja tem itens à venda. Crie a sua com &f/pcriarloja&e."
+  loja-nao-encontrada: "&cEsse jogador não tem loja."
+  loja-criada: "&aLoja criada! Segure um item e use &f/padditem <quantidade> <preço por unidade>&a."
+  loja-ja-existe: "&cVocê já tem uma loja."
+  sem-loja: "&cVocê ainda não tem loja. Use &f/pcriarloja&c."
+  loja-vazia: "&eSua loja está vazia. Use &f/padditem <quantidade> <preço por unidade>&e."
+  loja-cheia: "&cSua loja já tem o máximo de %limite% anúncios."
+  quantidade-invalida: "&cQuantidade inválida."
+  preco-invalido: "&cPreço inválido. Use um valor entre %minimo% e %maximo%, sem ponto de milhar. Exemplo: 1500"
+  mao-vazia: "&cSegure na mão o item que quer vender."
+  item-proibido: "&cEsse item não pode ser vendido."
+  itens-insuficientes: "&cVocê só tem %quantidade% desse item no inventário."
+  item-adicionado: "&aAnúncio #%id%: &f%quantidade%x %item% &apor &f%preco% &acada."
+  id-invalido: "&cVocê não tem anúncio com esse id. Veja em &f/plistaritem&c."
+  item-reposto: "&aRepostos &f%quantidade%x %item%&a. Estoque: &f%estoque%"
+  item-removido: "&aAnúncio de &f%item% &aremovido e estoque devolvido."
+  sem-espaco-devolver: "&eAinda há &f%quantidade%x %item% &ena loja. Libere espaço no inventário e repita."
+  confirmar-remocao: "&eIsso apaga sua loja e devolve os itens. Para confirmar: &f/premoverloja confirmar"
+  loja-removida: "&aLoja removida."
+  lista-titulo: "&6Seus anúncios:"
+  lista-item: "&e#%id% &f%item% &7- estoque &f%estoque% &7- &a%preco% &7cada"
+  sem-estoque: "&cEsse item acabou ou o estoque mudou."
+  propria-loja: "&cVocê não pode comprar da sua própria loja."
+  sem-espaco: "&cSeu inventário não tem espaço."
+  sem-saldo: "&cVocê precisa de &f%total%&c."
+  compra-feita: "&aVocê comprou &f%quantidade%x %item% &ade &f%jogador% &apor &f%total%&a."
+  venda-feita: "&a%jogador% comprou &f%quantidade%x %item%&a. Você recebeu &f%total%&a."
+  pendente-pago: "&aVendas feitas enquanto você estava fora: &f%total%"
+  menu-loja-nome: "&e%jogador%"
+  menu-loja-itens: "&7Itens à venda: &f%quantidade%"
+  menu-preco: "&7Preço: &a%preco% &7cada"
+  menu-estoque: "&7Estoque: &f%estoque%"
+  menu-comprar: "&eClique para comprar"
+  menu-id: "&7Id: &f%id%"
+  menu-comprar-quantidade: "&eComprar %quantidade%"
+  menu-total: "&7Total: &a%total%"
+  menu-voltar: "&cVoltar"
+  menu-anterior: "&ePágina anterior"
+  menu-proxima: "&ePróxima página"
+  menu-servidor-nome: "&aLoja do servidor"
+  menu-servidor-descricao: "&7Compre e venda com o servidor"
+  menu-jogadores-nome: "&bLojas dos jogadores"
+  menu-jogadores-descricao: "&7Lojas abertas: &f%quantidade%"
+  bloqueado: "&cVocê está impedido de vender no mercado. Fale com a equipe."
+  desbloqueado: "&aVocê pode vender no mercado de novo."
+  devolucao-aviso: "&eA equipe tirou itens da sua loja. Use &f/precolher &epara pegá-los de volta."
+  nada-a-recolher: "&eVocê não tem itens para recolher."
+  recolher-sem-espaco: "&eAinda há itens para recolher. Libere espaço no inventário e repita."
+  recolhido: "&aVocê recolheu todos os seus itens."
+  admin-jogador-desconhecido: "&cEsse jogador nunca entrou no servidor."
+  admin-id-invalido: "&cEssa loja não tem anúncio com esse id."
+  admin-ver-titulo: "&6Loja de &f%jogador% &7- anúncios: &f%quantidade%"
+  admin-ver-bloqueada: "&6Loja de &f%jogador% &c(bloqueada) &7- anúncios: &f%quantidade%"
+  admin-item-removido: "&aAnúncio #%id% de &f%jogador% &aremovido: &f%quantidade%x %item%&a. O dono pega com /precolher."
+  admin-loja-removida: "&aLoja de &f%jogador% &afechada. O dono pega os itens com /precolher."
+  admin-bloqueado: "&f%jogador% &anão pode mais vender. A loja dele ficou escondida."
+  admin-desbloqueado: "&f%jogador% &apode vender de novo."
+  admin-ja-bloqueado: "&e%jogador% já está bloqueado."
+  admin-nao-bloqueado: "&e%jogador% não está bloqueado."
+  loja-servidor-indisponivel: "&cA loja do servidor não está disponível aqui."
+  recarregado-com-erro: "&cO loja-servidor.yml tem um erro e não foi recarregado. Veja o console."
+  loja-propria-desligada: "&cEste servidor usa outra loja. Abra com &f/ploja servidor&c."
+  servidor-vazia: "&eA loja do servidor ainda não tem seções."
+  servidor-comprou: "&aVocê comprou &f%quantidade%x %item% &apor &f%total%&a."
+  servidor-vendeu: "&aVocê vendeu &f%quantidade%x %item% &apor &f%total%&a."
+  itens-variados: "itens variados"
+  preco-mudou: "&eA loja acabou de mudar. Confira o preço e tente de novo."
+  nao-esta-a-venda: "&cA loja não vende esse item."
+  nao-compramos: "&cA loja não compra esse item. Itens encantados, usados ou renomeados não contam."
+  valor-baixo: "&cIsso vale menos que o mínimo. Venda uma quantidade maior."
+  menu-vender: "&6Vender meus itens"
+  menu-vender-tudo: "&6Vender tudo"
+  menu-vender-tudo-deste: "&6Vender todos que eu tenho"
+  menu-clique-vender: "&eClique para vender"
+  menu-voce-tem: "&7Você tem: &f%quantidade%"
+  menu-preco-compra: "&7Comprar: &a%preco%"
+  menu-preco-venda: "&7Vender: &6%preco%"
+  menu-indisponivel: "&8não disponível"
+  menu-comprar-titulo: "&aComprar"
+  menu-vender-titulo: "&6Vender"
+  menu-vender-quantidade: "&6Vender %quantidade%"
+  editar-comandos: "&6Editar a loja do servidor:\n&e/peditar criarsecao <id> [nome] &7- ícone: item da mão\n&e/peditar removersecao <id>\n&e/peditar additem <seção> <compra> <venda> &7- item da mão\n&e/peditar preco <seção> <item> <compra> <venda>\n&e/peditar desativar <seção> [item ou mao] &7- some da loja sem apagar\n&e/peditar ativar <seção> [item ou mao]\n&e/peditar desativados &7- lista o que está desativado\n&e/peditar removeitem <seção> <item>\n&e/peditar reajustar <seção ou tudo> <compra, venda ou ambos> <porcentagem>\n&7Use 0 para não vender ou não comprar o item."
+  editar-feito: "&aLoja do servidor atualizada."
+  editar-id-invalido: "&cUse só letras sem acento, números, - e _ no id da seção."
+  editar-secao-existe: "&cJá existe uma seção com esse id."
+  editar-secao-desconhecida: "&cEssa seção não existe."
+  editar-item-existe: "&cEsse item já está na seção, com o id &f%item%&c."
+  editar-item-desconhecido: "&cEsse item não está na seção."
+  editar-preco-invalido: "&cPreço inválido. Exemplo: 10 ou 2.50. Os dois não podem ser 0."
+  editar-venda-maior: "&cO preço de venda não pode ser maior que o de compra: daria dinheiro infinito."
+  reajuste-invalido: "&cUse: &f/peditar reajustar <seção ou tudo> <compra, venda ou ambos> <porcentagem>&c. Exemplos: 20 aumenta 20%, -15 diminui 15%."
+  reajuste-venda-maior: "&cNada mudou: em &f%item% &ca venda ficaria maior que a compra, e isso daria dinheiro infinito."
+  reajuste-feito: "&aPreços de &f%quantidade% &aitens reajustados. A versão anterior ficou na pasta backups."
+  importar-nada: "&cNão achei itens para importar em plugins/EconomyShopGUI/shops."
+  importar-previa: "&6Dá para trazer &f%itens% &6itens de &f%secoes% &6seções. Moeda usada lá: &f%moeda%&6.\n&eIsso substitui a loja do servidor atual, e um backup é guardado antes.\n&ePara fazer: &f/pimportar economyshopgui confirmar"
+  importar-pulados: "&7Ficaram de fora: &f%quantidade%&7. O motivo de cada um está em plugins/LojaPlus/importacao.txt."
+  importar-feito: "&aImportados &f%itens% &aitens em &f%secoes% &aseções. A loja antiga ficou em backups/%backup%."
+  importar-outra-loja: "&eO /ploja abre a loja de outro plugin. Para usar a do LojaPlus, deixe comando-loja-servidor vazio no config.yml."
+  importar-padrao-previa: "&6Isso carrega o catálogo que vem no LojaPlus, com mais de 700 itens e preços prontos.\n&eA loja do servidor atual é substituída, e um backup é guardado antes.\n&ePara fazer: &f/pimportar padrao confirmar"
+  importar-apagar-pasta: "&aA pasta plugins/EconomyShopGUI não é mais usada. Se quiser, pode apagá-la."
+  saldo: "&6Seu dinheiro: &a%valor%"
+  saldo-de: "&6Dinheiro de &f%jogador%&6: &a%valor%"
+  valor-invalido: "&cValor inválido. Exemplo: 100 ou 2.50, sem ponto de milhar."
+  pagar-a-si: "&cVocê não pode pagar a si mesmo."
+  pagou: "&aVocê enviou &f%valor% &apara &f%jogador%&a."
+  recebeu: "&aVocê recebeu &f%valor% &ade &f%jogador%&a."
+  recebeu-da-equipe: "&aVocê recebeu &f%valor% &ada equipe."
+  dinheiro-saldo-menor: "&c%jogador% só tem &f%valor%&c."
+  dinheiro-de-outro-plugin: "&cO dinheiro deste servidor é de outro plugin. Use os comandos dele."
+  top-titulo: "&6Mais ricos:"
+  top-linha: "&e%posicao%. &f%jogador% &7- &a%valor%"
+  dinheiro-ajuda: "&6Dinheiro do servidor:\n&e/pdinheiro dar <jogador> <valor>\n&e/pdinheiro tirar <jogador> <valor>\n&e/pdinheiro definir <jogador> <valor>\n&e/pdinheiro nome <singular> <plural> &7- use _ no lugar de espaço\n&e/pdinheiro inicial <valor> &7- saldo de quem entra pela primeira vez\n&e/pdinheiro formato <texto> &7- exemplo: $%valor%\n&e/pdinheiro ver &7- mostra como está"
+  dinheiro-config: "&6Moeda: &f%singular% &7/ &f%plural%\n&6Saldo inicial: &f%inicial%\n&6Exemplo de valor: &f%exemplo%"
+  dinheiro-nome-invalido: "&cO nome pode ter até 24 letras, sem os sinais de porcentagem e E comercial. Exemplo: &f/pdinheiro nome moeda moedas"
+  dinheiro-formato-invalido: "&cO formato precisa ter %valor%. Exemplos: &f$%valor%&c ou &f%valor% %nome%"
+  titulo-inicio: "&6&l✦ Loja ✦"
+  titulo-servidor: "&6&l✦ Loja do servidor ✦"
+  titulo-vender: "&6&lVender itens"
+  titulo-quantidade: "&6&lQuantos você quer?"
+  titulo-lojas: "&6&lLojas dos jogadores"
+  titulo-vitrine: "&6&lLoja de %jogador%"
+  titulo-pagina: " &7(%pagina%/%total%)"
+  menu-secao-itens: "&7Itens: &f%quantidade%"
+  menu-secao-abrir: "&e▶ Clique para abrir"
+  menu-secao-vazia: "&eEsta categoria está vazia."
+  menu-vender-descricao: "&7Veja o que você pode vender"
+  item-desativado: "&eItem &f%item% &edesativado em &f%secao%&e. Para voltar: &f/peditar ativar %secao% %item%"
+  item-ativado: "&aItem &f%item% &aativado em &f%secao%&a."
+  secao-desativada: "&eCategoria &f%secao% &edesativada. Para voltar: &f/peditar ativar %secao%"
+  secao-ativada: "&aCategoria &f%secao% &aativada."
+  desativados-titulo: "&6Desativados na loja:"
+  desativados-nenhum: "&aNada está desativado na loja."
+  desativados-secao: "&e%secao%: &fcategoria inteira"
+  desativados-itens: "&e%secao%: &f%itens%"
+  sem-permissao: "&cVocê não tem permissão para isso."
+  limite-ajuda: "&6Limite de venda ao servidor:\n&e/plimitevenda &7- mostra o seu\n&e/plimitevenda ativar\n&e/plimitevenda desativar\n&e/plimitevenda definir <valor> [grupo] &7- exemplo: 50000 ou 100000 vip"
+  limite-ligado: "&aLimite de venda ligado. Grupo &f%grupo%&a: &f%limite% &apor dia."
+  limite-desligado: "&eLimite de venda desligado: ninguém tem limite agora. Valor guardado do grupo &f%grupo%&e: &f%limite%"
+  limite-nenhum: "sem limite"
+  limite-permissao: "&7Esse valor vale para quem tem a permissão &flojaplus.limite.%grupo%"
+  economia-resumo: "&6Economia do servidor:\n&7Contas: &f%contas%\n&7Dinheiro total: &a%total%\n&7Média por jogador: &a%media%"
+  economia-ajuda: "&6Mudar o dinheiro de todos:\n&e/peconomia dar <valor> &7- soma o mesmo valor para cada um\n&e/peconomia aumentar <porcentagem>\n&e/peconomia diminuir <porcentagem>"
+  economia-previa: "&6Isso muda o saldo de &f%contas% &6contas.\n&7Dinheiro total: &f%antes% &7-> &a%depois%\n&ePara fazer: &f%comando%"
+  economia-feito: "&aPronto. Dinheiro total: &f%antes% &a-> &f%depois%&a.\n&7Cópia dos saldos antigos em backups/%backup%"
+  economia-falhas: "&c%quantidade% contas não puderam ser gravadas e ficaram como estavam. Veja o console."
+  economia-aviso: "&6A economia do servidor mudou. Seu saldo agora: &a%valor%"
+  titulo-minha-loja: "&6&lMinha loja"
+  titulo-anuncio: "&6&lEditar anúncio"
+  titulo-escolher-item: "&6&lO que quer vender?"
+  titulo-quantidade-anuncio: "&6&lQuantos quer anunciar?"
+  titulo-preco: "&6&lPreço por unidade"
+  titulo-fechar-loja: "&c&lFechar a loja?"
+  minha-abrir: "&aMinha loja"
+  minha-abrir-descricao: "&7Anuncie e cuide dos seus itens"
+  minha-criar: "&aCriar minha loja"
+  minha-criar-descricao: "&eClique para começar a vender"
+  minha-vazia: "&eSua loja está vazia. Clique na esmeralda para anunciar."
+  minha-editar: "&eClique para editar"
+  minha-anunciar: "&aAnunciar um item"
+  minha-anunciar-descricao: "&7Escolha um item do seu inventário"
+  minha-escolher: "&eClique para anunciar"
+  minha-sem-itens: "&eSeu inventário não tem nada para anunciar."
+  minha-quantidade: "&eAnunciar %quantidade%"
+  minha-repor: "&aRepor estoque"
+  minha-repor-descricao: "&7Coloca na loja todos que você tem"
+  minha-preco: "&eMudar o preço"
+  minha-preco-descricao: "&7O estoque continua o mesmo"
+  minha-remover: "&cRemover anúncio"
+  minha-remover-descricao: "&7O estoque volta para o seu inventário"
+  minha-recolher: "&6Recolher itens"
+  minha-recolher-descricao: "&7A equipe tirou itens da sua loja"
+  minha-fechar: "&cFechar a loja"
+  minha-fechar-descricao: "&7Os itens voltam para o seu inventário"
+  minha-fechar-sim: "&aSim, fechar"
+  minha-fechar-nao: "&cNão, voltar"
+  preco-mais: "&a+ %valor%"
+  preco-menos: "&c- %valor%"
+  preco-multiplicar: "&bVezes 10"
+  preco-dividir: "&6Dividir por 10"
+  preco-confirmar: "&a&lConfirmar"
+  preco-alterado: "&aPreço de &f%item% &aagora é &f%preco%&a."
+  preco-digite: "&fPreço de cada &e%item%&f. Use só números, como 100 ou 2,50:"

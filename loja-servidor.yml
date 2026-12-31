@@ -1,0 +1,796 @@
+# Loja do servidor do LojaPlus. Depois de editar, use /plojaplus reload.
+# Também dá para mudar pelo jogo com /peditar.
+#
+# compra = quanto o jogador paga por unidade (0 = a loja não vende)
+# venda  = quanto o jogador recebe por unidade (0 = a loja não compra)
+# Os preços abaixo são só um ponto de partida: ajuste à economia do seu servidor.
+# ativo: false esconde o item ou a seção sem apagar (ou use /peditar desativar).
+# borda = o vidro da moldura da seção.
+# Itens que não existem na versão do seu servidor são ignorados.
+secoes:
+  blocos:
+    nome: "&eBlocos naturais"
+    icone: GRASS_BLOCK
+    borda: LIME_STAINED_GLASS_PANE
+    itens:
+      DIRT: {compra: 1, venda: 0.1}
+      GRASS_BLOCK: {compra: 4, venda: 0.4}
+      COARSE_DIRT: {compra: 2, venda: 0.3}
+      ROOTED_DIRT: {compra: 2, venda: 0.3}
+      PODZOL: {compra: 5, venda: 0.75}
+      MYCELIUM: {compra: 8, venda: 1.2}
+      MUD: {compra: 2, venda: 0.3}
+      MOSS_BLOCK: {compra: 5, venda: 0.75}
+      PALE_MOSS_BLOCK: {compra: 6, venda: 0.9}
+      SAND: {compra: 2, venda: 0.3}
+      RED_SAND: {compra: 3, venda: 0.45}
+      GRAVEL: {compra: 2, venda: 0.3}
+      CLAY: {compra: 9, venda: 1.35}
+      ICE: {compra: 6, venda: 0.8}
+      SNOW_BLOCK: {compra: 3, venda: 0.45}
+      OBSIDIAN: {compra: 40, venda: 6}
+      CRYING_OBSIDIAN: {compra: 60, venda: 9}
+      SPONGE: {compra: 80, venda: 12}
+      BONE_BLOCK: {compra: 20, venda: 3}
+      HONEYCOMB_BLOCK: {compra: 24, venda: 3.6}
+      SLIME_BLOCK: {compra: 99, venda: 14.85}
+      HONEY_BLOCK: {compra: 30, venda: 4.5}
+      PACKED_ICE: {compra: 59.4, venda: 8.91}
+      BLUE_ICE: {compra: 588.06, venda: 88.2}
+      PACKED_MUD: {compra: 4.4, venda: 0.66}
+  madeiras:
+    nome: "&6Madeiras"
+    icone: OAK_LOG
+    borda: BROWN_STAINED_GLASS_PANE
+    itens:
+      OAK_LOG: {compra: 8, venda: 1.5}
+      SPRUCE_LOG: {compra: 8, venda: 1.5}
+      BIRCH_LOG: {compra: 8, venda: 1.5}
+      JUNGLE_LOG: {compra: 8, venda: 1.5}
+      ACACIA_LOG: {compra: 8, venda: 1.5}
+      DARK_OAK_LOG: {compra: 8, venda: 1.5}
+      MANGROVE_LOG: {compra: 8, venda: 1.5}
+      CHERRY_LOG: {compra: 8, venda: 1.5}
+      PALE_OAK_LOG: {compra: 8, venda: 1.5}
+      CRIMSON_STEM: {compra: 10, venda: 1.8}
+      WARPED_STEM: {compra: 10, venda: 1.8}
+      OAK_PLANKS: {compra: 2.2, venda: 0.33}
+      OAK_STAIRS: {compra: 2.42, venda: 0.36}
+      OAK_SLAB: {compra: 1.21, venda: 0.18}
+      SPRUCE_PLANKS: {compra: 2.2, venda: 0.33}
+      SPRUCE_STAIRS: {compra: 2.42, venda: 0.36}
+      SPRUCE_SLAB: {compra: 1.21, venda: 0.18}
+      BIRCH_PLANKS: {compra: 2.2, venda: 0.33}
+      BIRCH_STAIRS: {compra: 2.42, venda: 0.36}
+      BIRCH_SLAB: {compra: 1.21, venda: 0.18}
+      JUNGLE_PLANKS: {compra: 2.2, venda: 0.33}
+      JUNGLE_STAIRS: {compra: 2.42, venda: 0.36}
+      JUNGLE_SLAB: {compra: 1.21, venda: 0.18}
+      ACACIA_PLANKS: {compra: 2.2, venda: 0.33}
+      ACACIA_STAIRS: {compra: 2.42, venda: 0.36}
+      ACACIA_SLAB: {compra: 1.21, venda: 0.18}
+      DARK_OAK_PLANKS: {compra: 2.2, venda: 0.33}
+      DARK_OAK_STAIRS: {compra: 2.42, venda: 0.36}
+      DARK_OAK_SLAB: {compra: 1.21, venda: 0.18}
+      MANGROVE_PLANKS: {compra: 2.2, venda: 0.33}
+      MANGROVE_STAIRS: {compra: 2.42, venda: 0.36}
+      MANGROVE_SLAB: {compra: 1.21, venda: 0.18}
+      CHERRY_PLANKS: {compra: 2.2, venda: 0.33}
+      CHERRY_STAIRS: {compra: 2.42, venda: 0.36}
+      CHERRY_SLAB: {compra: 1.21, venda: 0.18}
+      PALE_OAK_PLANKS: {compra: 2.2, venda: 0.33}
+      PALE_OAK_STAIRS: {compra: 2.42, venda: 0.36}
+      PALE_OAK_SLAB: {compra: 1.21, venda: 0.18}
+      CRIMSON_PLANKS: {compra: 2.75, venda: 0.41}
+      CRIMSON_STAIRS: {compra: 3.03, venda: 0.45}
+      CRIMSON_SLAB: {compra: 1.52, venda: 0.22}
+      WARPED_PLANKS: {compra: 2.75, venda: 0.41}
+      WARPED_STAIRS: {compra: 3.03, venda: 0.45}
+      WARPED_SLAB: {compra: 1.52, venda: 0.22}
+      STICK: {compra: 1.3, venda: 0.1}
+      OAK_FENCE: {compra: 4.18, venda: 0.62}
+      OAK_FENCE_GATE: {compra: 10.56, venda: 1.58}
+      OAK_DOOR: {compra: 4.84, venda: 0.72}
+      OAK_TRAPDOOR: {compra: 7.26, venda: 1.08}
+      OAK_SIGN: {compra: 5.32, venda: 0.79}
+      SPRUCE_FENCE: {compra: 4.18, venda: 0.62}
+      SPRUCE_FENCE_GATE: {compra: 10.56, venda: 1.58}
+      SPRUCE_DOOR: {compra: 4.84, venda: 0.72}
+      SPRUCE_TRAPDOOR: {compra: 7.26, venda: 1.08}
+      SPRUCE_SIGN: {compra: 5.32, venda: 0.79}
+      BIRCH_FENCE: {compra: 4.18, venda: 0.62}
+      BIRCH_FENCE_GATE: {compra: 10.56, venda: 1.58}
+      BIRCH_DOOR: {compra: 4.84, venda: 0.72}
+      BIRCH_TRAPDOOR: {compra: 7.26, venda: 1.08}
+      BIRCH_SIGN: {compra: 5.32, venda: 0.79}
+      JUNGLE_FENCE: {compra: 4.18, venda: 0.62}
+      JUNGLE_FENCE_GATE: {compra: 10.56, venda: 1.58}
+      JUNGLE_DOOR: {compra: 4.84, venda: 0.72}
+      JUNGLE_TRAPDOOR: {compra: 7.26, venda: 1.08}
+      JUNGLE_SIGN: {compra: 5.32, venda: 0.79}
+      ACACIA_FENCE: {compra: 4.18, venda: 0.62}
+      ACACIA_FENCE_GATE: {compra: 10.56, venda: 1.58}
+      ACACIA_DOOR: {compra: 4.84, venda: 0.72}
+      ACACIA_TRAPDOOR: {compra: 7.26, venda: 1.08}
+      ACACIA_SIGN: {compra: 5.32, venda: 0.79}
+      DARK_OAK_FENCE: {compra: 4.18, venda: 0.62}
+      DARK_OAK_FENCE_GATE: {compra: 10.56, venda: 1.58}
+      DARK_OAK_DOOR: {compra: 4.84, venda: 0.72}
+      DARK_OAK_TRAPDOOR: {compra: 7.26, venda: 1.08}
+      DARK_OAK_SIGN: {compra: 5.32, venda: 0.79}
+      MANGROVE_FENCE: {compra: 4.18, venda: 0.62}
+      MANGROVE_FENCE_GATE: {compra: 10.56, venda: 1.58}
+      MANGROVE_DOOR: {compra: 4.84, venda: 0.72}
+      MANGROVE_TRAPDOOR: {compra: 7.26, venda: 1.08}
+      MANGROVE_SIGN: {compra: 5.32, venda: 0.79}
+      CHERRY_FENCE: {compra: 4.18, venda: 0.62}
+      CHERRY_FENCE_GATE: {compra: 10.56, venda: 1.58}
+      CHERRY_DOOR: {compra: 4.84, venda: 0.72}
+      CHERRY_TRAPDOOR: {compra: 7.26, venda: 1.08}
+      CHERRY_SIGN: {compra: 5.32, venda: 0.79}
+      PALE_OAK_FENCE: {compra: 4.18, venda: 0.62}
+      PALE_OAK_FENCE_GATE: {compra: 10.56, venda: 1.58}
+      PALE_OAK_DOOR: {compra: 4.84, venda: 0.72}
+      PALE_OAK_TRAPDOOR: {compra: 7.26, venda: 1.08}
+      PALE_OAK_SIGN: {compra: 5.32, venda: 0.79}
+      CRIMSON_FENCE: {compra: 4.99, venda: 0.74}
+      CRIMSON_FENCE_GATE: {compra: 11.77, venda: 1.76}
+      CRIMSON_DOOR: {compra: 6.05, venda: 0.9}
+      CRIMSON_TRAPDOOR: {compra: 9.08, venda: 1.36}
+      CRIMSON_SIGN: {compra: 6.53, venda: 0.97}
+      WARPED_FENCE: {compra: 4.99, venda: 0.74}
+      WARPED_FENCE_GATE: {compra: 11.77, venda: 1.76}
+      WARPED_DOOR: {compra: 6.05, venda: 0.9}
+      WARPED_TRAPDOOR: {compra: 9.08, venda: 1.36}
+      WARPED_SIGN: {compra: 6.53, venda: 0.97}
+      OAK_SAPLING: {compra: 5, venda: 0.5}
+      SPRUCE_SAPLING: {compra: 5, venda: 0.5}
+      BIRCH_SAPLING: {compra: 5, venda: 0.5}
+      JUNGLE_SAPLING: {compra: 5, venda: 0.5}
+      ACACIA_SAPLING: {compra: 5, venda: 0.5}
+      DARK_OAK_SAPLING: {compra: 5, venda: 0.5}
+      CHERRY_SAPLING: {compra: 5, venda: 0.5}
+      PALE_OAK_SAPLING: {compra: 5, venda: 0.5}
+      MANGROVE_PROPAGULE: {compra: 5, venda: 0.5}
+      OAK_LEAVES: {compra: 3, venda: 0.2}
+      SPRUCE_LEAVES: {compra: 3, venda: 0.2}
+      BIRCH_LEAVES: {compra: 3, venda: 0.2}
+      JUNGLE_LEAVES: {compra: 3, venda: 0.2}
+      ACACIA_LEAVES: {compra: 3, venda: 0.2}
+      DARK_OAK_LEAVES: {compra: 3, venda: 0.2}
+      MANGROVE_LEAVES: {compra: 3, venda: 0.2}
+      CHERRY_LEAVES: {compra: 3, venda: 0.2}
+      PALE_OAK_LEAVES: {compra: 3, venda: 0.2}
+  minerios:
+    nome: "&bMinérios"
+    icone: DIAMOND
+    borda: LIGHT_BLUE_STAINED_GLASS_PANE
+    itens:
+      COAL: {compra: 8, venda: 1.5}
+      COPPER_INGOT: {compra: 6, venda: 0.9}
+      IRON_INGOT: {compra: 20, venda: 4}
+      GOLD_INGOT: {compra: 30, venda: 6}
+      REDSTONE: {compra: 4, venda: 0.6}
+      LAPIS_LAZULI: {compra: 6, venda: 0.9}
+      QUARTZ: {compra: 5, venda: 0.7}
+      AMETHYST_SHARD: {compra: 8, venda: 1}
+      EMERALD: {compra: 120, venda: 8}
+      DIAMOND: {compra: 200, venda: 40}
+      NETHERITE_INGOT: {compra: 3000, venda: 450}
+      FLINT: {compra: 3, venda: 0.45}
+      RAW_COPPER: {compra: 5.5, venda: 0.82}
+      RAW_IRON: {compra: 18, venda: 2.7}
+      RAW_GOLD: {compra: 27, venda: 4.05}
+      IRON_NUGGET: {compra: 2.45, venda: 0.36}
+      GOLD_NUGGET: {compra: 3.67, venda: 0.55}
+      COAL_BLOCK: {compra: 79.2, venda: 13.5}
+      COPPER_BLOCK: {compra: 59.4, venda: 8.1}
+      IRON_BLOCK: {compra: 198, venda: 36}
+      GOLD_BLOCK: {compra: 297, venda: 54}
+      REDSTONE_BLOCK: {compra: 39.6, venda: 5.4}
+      LAPIS_BLOCK: {compra: 59.4, venda: 8.1}
+      EMERALD_BLOCK: {compra: 1188, venda: 72}
+      DIAMOND_BLOCK: {compra: 1980, venda: 360}
+      NETHERITE_BLOCK: {compra: 29700, venda: 4050}
+      AMETHYST_BLOCK: {compra: 35.2, venda: 5.28}
+  pedras:
+    nome: "&7Pedras"
+    icone: STONE_BRICKS
+    borda: GRAY_STAINED_GLASS_PANE
+    itens:
+      COBBLESTONE: {compra: 2, venda: 0.3}
+      STONE: {compra: 3, venda: 0.4}
+      ANDESITE: {compra: 2.5, venda: 0.37}
+      DIORITE: {compra: 2.5, venda: 0.37}
+      GRANITE: {compra: 2.5, venda: 0.37}
+      DEEPSLATE: {compra: 4, venda: 0.6}
+      COBBLED_DEEPSLATE: {compra: 3, venda: 0.45}
+      TUFF: {compra: 3, venda: 0.45}
+      CALCITE: {compra: 5, venda: 0.75}
+      DRIPSTONE_BLOCK: {compra: 6, venda: 0.9}
+      MOSSY_COBBLESTONE: {compra: 5, venda: 0.75}
+      POLISHED_ANDESITE: {compra: 2.75, venda: 0.41}
+      POLISHED_DIORITE: {compra: 2.75, venda: 0.41}
+      POLISHED_GRANITE: {compra: 2.75, venda: 0.41}
+      SMOOTH_STONE: {compra: 3.3, venda: 0.49}
+      STONE_BRICKS: {compra: 3.3, venda: 0.49}
+      MOSSY_STONE_BRICKS: {compra: 7.26, venda: 1.08}
+      CRACKED_STONE_BRICKS: {compra: 3.63, venda: 0.54}
+      CHISELED_STONE_BRICKS: {compra: 3.63, venda: 0.54}
+      POLISHED_DEEPSLATE: {compra: 3.3, venda: 0.49}
+      DEEPSLATE_BRICKS: {compra: 3.63, venda: 0.54}
+      DEEPSLATE_TILES: {compra: 4, venda: 0.6}
+      POLISHED_TUFF: {compra: 3.3, venda: 0.49}
+      TUFF_BRICKS: {compra: 3.63, venda: 0.54}
+      SANDSTONE: {compra: 8.8, venda: 1.32}
+      RED_SANDSTONE: {compra: 13.2, venda: 1.98}
+      CUT_SANDSTONE: {compra: 9.68, venda: 1.45}
+      SMOOTH_SANDSTONE: {compra: 9.68, venda: 1.45}
+      CUT_RED_SANDSTONE: {compra: 14.52, venda: 2.17}
+      SMOOTH_RED_SANDSTONE: {compra: 14.52, venda: 2.17}
+      BRICK: {compra: 2.75, venda: 0.41}
+      BRICKS: {compra: 12.1, venda: 1.81}
+      MUD_BRICKS: {compra: 4.84, venda: 0.72}
+      COBBLESTONE_STAIRS: {compra: 2.2, venda: 0.33}
+      COBBLESTONE_SLAB: {compra: 1.1, venda: 0.16}
+      COBBLESTONE_WALL: {compra: 2.2, venda: 0.33}
+      STONE_STAIRS: {compra: 3.3, venda: 0.49}
+      STONE_SLAB: {compra: 1.65, venda: 0.24}
+      SMOOTH_STONE_SLAB: {compra: 1.82, venda: 0.27}
+      ANDESITE_STAIRS: {compra: 2.75, venda: 0.41}
+      ANDESITE_SLAB: {compra: 1.38, venda: 0.2}
+      ANDESITE_WALL: {compra: 2.75, venda: 0.41}
+      POLISHED_ANDESITE_STAIRS: {compra: 3.03, venda: 0.45}
+      POLISHED_ANDESITE_SLAB: {compra: 1.52, venda: 0.22}
+      DIORITE_STAIRS: {compra: 2.75, venda: 0.41}
+      DIORITE_SLAB: {compra: 1.38, venda: 0.2}
+      DIORITE_WALL: {compra: 2.75, venda: 0.41}
+      POLISHED_DIORITE_STAIRS: {compra: 3.03, venda: 0.45}
+      POLISHED_DIORITE_SLAB: {compra: 1.52, venda: 0.22}
+      GRANITE_STAIRS: {compra: 2.75, venda: 0.41}
+      GRANITE_SLAB: {compra: 1.38, venda: 0.2}
+      GRANITE_WALL: {compra: 2.75, venda: 0.41}
+      POLISHED_GRANITE_STAIRS: {compra: 3.03, venda: 0.45}
+      POLISHED_GRANITE_SLAB: {compra: 1.52, venda: 0.22}
+      STONE_BRICK_STAIRS: {compra: 3.63, venda: 0.54}
+      STONE_BRICK_SLAB: {compra: 1.82, venda: 0.27}
+      STONE_BRICK_WALL: {compra: 3.63, venda: 0.54}
+      MOSSY_COBBLESTONE_STAIRS: {compra: 5.5, venda: 0.82}
+      MOSSY_COBBLESTONE_SLAB: {compra: 2.75, venda: 0.41}
+      MOSSY_COBBLESTONE_WALL: {compra: 5.5, venda: 0.82}
+      MOSSY_STONE_BRICK_STAIRS: {compra: 7.99, venda: 1.19}
+      MOSSY_STONE_BRICK_SLAB: {compra: 4, venda: 0.6}
+      MOSSY_STONE_BRICK_WALL: {compra: 7.99, venda: 1.19}
+      COBBLED_DEEPSLATE_STAIRS: {compra: 3.3, venda: 0.49}
+      COBBLED_DEEPSLATE_SLAB: {compra: 1.65, venda: 0.24}
+      COBBLED_DEEPSLATE_WALL: {compra: 3.3, venda: 0.49}
+      POLISHED_DEEPSLATE_STAIRS: {compra: 3.63, venda: 0.54}
+      POLISHED_DEEPSLATE_SLAB: {compra: 1.82, venda: 0.27}
+      POLISHED_DEEPSLATE_WALL: {compra: 3.63, venda: 0.54}
+      DEEPSLATE_BRICK_STAIRS: {compra: 4, venda: 0.6}
+      DEEPSLATE_BRICK_SLAB: {compra: 2, venda: 0.3}
+      DEEPSLATE_BRICK_WALL: {compra: 4, venda: 0.6}
+      DEEPSLATE_TILE_STAIRS: {compra: 4.4, venda: 0.66}
+      DEEPSLATE_TILE_SLAB: {compra: 2.2, venda: 0.33}
+      DEEPSLATE_TILE_WALL: {compra: 4.4, venda: 0.66}
+      TUFF_STAIRS: {compra: 3.3, venda: 0.49}
+      TUFF_SLAB: {compra: 1.65, venda: 0.24}
+      TUFF_WALL: {compra: 3.3, venda: 0.49}
+      TUFF_BRICK_STAIRS: {compra: 4, venda: 0.6}
+      TUFF_BRICK_SLAB: {compra: 2, venda: 0.3}
+      TUFF_BRICK_WALL: {compra: 4, venda: 0.6}
+      SANDSTONE_STAIRS: {compra: 9.68, venda: 1.45}
+      SANDSTONE_SLAB: {compra: 4.84, venda: 0.72}
+      SANDSTONE_WALL: {compra: 9.68, venda: 1.45}
+      RED_SANDSTONE_STAIRS: {compra: 14.52, venda: 2.17}
+      RED_SANDSTONE_SLAB: {compra: 7.26, venda: 1.08}
+      RED_SANDSTONE_WALL: {compra: 14.52, venda: 2.17}
+      BRICK_STAIRS: {compra: 13.31, venda: 1.99}
+      BRICK_SLAB: {compra: 6.66, venda: 0.99}
+      BRICK_WALL: {compra: 13.31, venda: 1.99}
+      MUD_BRICK_STAIRS: {compra: 5.33, venda: 0.79}
+      MUD_BRICK_SLAB: {compra: 2.67, venda: 0.4}
+      MUD_BRICK_WALL: {compra: 5.33, venda: 0.79}
+  cores:
+    nome: "&dLã, concreto e corantes"
+    icone: MAGENTA_WOOL
+    borda: MAGENTA_STAINED_GLASS_PANE
+    itens:
+      WHITE_DYE: {compra: 4.5, venda: 0.4}
+      LIGHT_GRAY_DYE: {compra: 4.5, venda: 0.4}
+      GRAY_DYE: {compra: 4.5, venda: 0.4}
+      BLACK_DYE: {compra: 4.5, venda: 0.4}
+      BROWN_DYE: {compra: 4.5, venda: 0.4}
+      RED_DYE: {compra: 4.5, venda: 0.4}
+      ORANGE_DYE: {compra: 4.5, venda: 0.4}
+      YELLOW_DYE: {compra: 4.5, venda: 0.4}
+      LIME_DYE: {compra: 4.5, venda: 0.4}
+      GREEN_DYE: {compra: 4.5, venda: 0.4}
+      CYAN_DYE: {compra: 4.5, venda: 0.4}
+      LIGHT_BLUE_DYE: {compra: 4.5, venda: 0.4}
+      BLUE_DYE: {compra: 4.5, venda: 0.4}
+      PURPLE_DYE: {compra: 4.5, venda: 0.4}
+      MAGENTA_DYE: {compra: 4.5, venda: 0.4}
+      PINK_DYE: {compra: 4.5, venda: 0.4}
+      WHITE_WOOL: {compra: 8, venda: 1}
+      LIGHT_GRAY_WOOL: {compra: 9.79, venda: 1}
+      GRAY_WOOL: {compra: 9.79, venda: 1}
+      BLACK_WOOL: {compra: 9.79, venda: 1}
+      BROWN_WOOL: {compra: 9.79, venda: 1}
+      RED_WOOL: {compra: 9.79, venda: 1}
+      ORANGE_WOOL: {compra: 9.79, venda: 1}
+      YELLOW_WOOL: {compra: 9.79, venda: 1}
+      LIME_WOOL: {compra: 9.79, venda: 1}
+      GREEN_WOOL: {compra: 9.79, venda: 1}
+      CYAN_WOOL: {compra: 9.79, venda: 1}
+      LIGHT_BLUE_WOOL: {compra: 9.79, venda: 1}
+      BLUE_WOOL: {compra: 9.79, venda: 1}
+      PURPLE_WOOL: {compra: 9.79, venda: 1}
+      MAGENTA_WOOL: {compra: 9.79, venda: 1}
+      PINK_WOOL: {compra: 9.79, venda: 1}
+      WHITE_CARPET: {compra: 5.87, venda: 0.88}
+      LIGHT_GRAY_CARPET: {compra: 7.18, venda: 1.07}
+      GRAY_CARPET: {compra: 7.18, venda: 1.07}
+      BLACK_CARPET: {compra: 7.18, venda: 1.07}
+      BROWN_CARPET: {compra: 7.18, venda: 1.07}
+      RED_CARPET: {compra: 7.18, venda: 1.07}
+      ORANGE_CARPET: {compra: 7.18, venda: 1.07}
+      YELLOW_CARPET: {compra: 7.18, venda: 1.07}
+      LIME_CARPET: {compra: 7.18, venda: 1.07}
+      GREEN_CARPET: {compra: 7.18, venda: 1.07}
+      CYAN_CARPET: {compra: 7.18, venda: 1.07}
+      LIGHT_BLUE_CARPET: {compra: 7.18, venda: 1.07}
+      BLUE_CARPET: {compra: 7.18, venda: 1.07}
+      PURPLE_CARPET: {compra: 7.18, venda: 1.07}
+      MAGENTA_CARPET: {compra: 7.18, venda: 1.07}
+      PINK_CARPET: {compra: 7.18, venda: 1.07}
+      TERRACOTTA: {compra: 10, venda: 1}
+      WHITE_TERRACOTTA: {compra: 11.62, venda: 1}
+      LIGHT_GRAY_TERRACOTTA: {compra: 11.62, venda: 1}
+      GRAY_TERRACOTTA: {compra: 11.62, venda: 1}
+      BLACK_TERRACOTTA: {compra: 11.62, venda: 1}
+      BROWN_TERRACOTTA: {compra: 11.62, venda: 1}
+      RED_TERRACOTTA: {compra: 11.62, venda: 1}
+      ORANGE_TERRACOTTA: {compra: 11.62, venda: 1}
+      YELLOW_TERRACOTTA: {compra: 11.62, venda: 1}
+      LIME_TERRACOTTA: {compra: 11.62, venda: 1}
+      GREEN_TERRACOTTA: {compra: 11.62, venda: 1}
+      CYAN_TERRACOTTA: {compra: 11.62, venda: 1}
+      LIGHT_BLUE_TERRACOTTA: {compra: 11.62, venda: 1}
+      BLUE_TERRACOTTA: {compra: 11.62, venda: 1}
+      PURPLE_TERRACOTTA: {compra: 11.62, venda: 1}
+      MAGENTA_TERRACOTTA: {compra: 11.62, venda: 1}
+      PINK_TERRACOTTA: {compra: 11.62, venda: 1}
+      WHITE_GLAZED_TERRACOTTA: {compra: 12.79, venda: 1.91}
+      LIGHT_GRAY_GLAZED_TERRACOTTA: {compra: 12.79, venda: 1.91}
+      GRAY_GLAZED_TERRACOTTA: {compra: 12.79, venda: 1.91}
+      BLACK_GLAZED_TERRACOTTA: {compra: 12.79, venda: 1.91}
+      BROWN_GLAZED_TERRACOTTA: {compra: 12.79, venda: 1.91}
+      RED_GLAZED_TERRACOTTA: {compra: 12.79, venda: 1.91}
+      ORANGE_GLAZED_TERRACOTTA: {compra: 12.79, venda: 1.91}
+      YELLOW_GLAZED_TERRACOTTA: {compra: 12.79, venda: 1.91}
+      LIME_GLAZED_TERRACOTTA: {compra: 12.79, venda: 1.91}
+      GREEN_GLAZED_TERRACOTTA: {compra: 12.79, venda: 1.91}
+      CYAN_GLAZED_TERRACOTTA: {compra: 12.79, venda: 1.91}
+      LIGHT_BLUE_GLAZED_TERRACOTTA: {compra: 12.79, venda: 1.91}
+      BLUE_GLAZED_TERRACOTTA: {compra: 12.79, venda: 1.91}
+      PURPLE_GLAZED_TERRACOTTA: {compra: 12.79, venda: 1.91}
+      MAGENTA_GLAZED_TERRACOTTA: {compra: 12.79, venda: 1.91}
+      PINK_GLAZED_TERRACOTTA: {compra: 12.79, venda: 1.91}
+      WHITE_CONCRETE_POWDER: {compra: 2.82, venda: 0.42}
+      LIGHT_GRAY_CONCRETE_POWDER: {compra: 2.82, venda: 0.42}
+      GRAY_CONCRETE_POWDER: {compra: 2.82, venda: 0.42}
+      BLACK_CONCRETE_POWDER: {compra: 2.82, venda: 0.42}
+      BROWN_CONCRETE_POWDER: {compra: 2.82, venda: 0.42}
+      RED_CONCRETE_POWDER: {compra: 2.82, venda: 0.42}
+      ORANGE_CONCRETE_POWDER: {compra: 2.82, venda: 0.42}
+      YELLOW_CONCRETE_POWDER: {compra: 2.82, venda: 0.42}
+      LIME_CONCRETE_POWDER: {compra: 2.82, venda: 0.42}
+      GREEN_CONCRETE_POWDER: {compra: 2.82, venda: 0.42}
+      CYAN_CONCRETE_POWDER: {compra: 2.82, venda: 0.42}
+      LIGHT_BLUE_CONCRETE_POWDER: {compra: 2.82, venda: 0.42}
+      BLUE_CONCRETE_POWDER: {compra: 2.82, venda: 0.42}
+      PURPLE_CONCRETE_POWDER: {compra: 2.82, venda: 0.42}
+      MAGENTA_CONCRETE_POWDER: {compra: 2.82, venda: 0.42}
+      PINK_CONCRETE_POWDER: {compra: 2.82, venda: 0.42}
+      WHITE_CONCRETE: {compra: 3.11, venda: 0.46}
+      LIGHT_GRAY_CONCRETE: {compra: 3.11, venda: 0.46}
+      GRAY_CONCRETE: {compra: 3.11, venda: 0.46}
+      BLACK_CONCRETE: {compra: 3.11, venda: 0.46}
+      BROWN_CONCRETE: {compra: 3.11, venda: 0.46}
+      RED_CONCRETE: {compra: 3.11, venda: 0.46}
+      ORANGE_CONCRETE: {compra: 3.11, venda: 0.46}
+      YELLOW_CONCRETE: {compra: 3.11, venda: 0.46}
+      LIME_CONCRETE: {compra: 3.11, venda: 0.46}
+      GREEN_CONCRETE: {compra: 3.11, venda: 0.46}
+      CYAN_CONCRETE: {compra: 3.11, venda: 0.46}
+      LIGHT_BLUE_CONCRETE: {compra: 3.11, venda: 0.46}
+      BLUE_CONCRETE: {compra: 3.11, venda: 0.46}
+      PURPLE_CONCRETE: {compra: 3.11, venda: 0.46}
+      MAGENTA_CONCRETE: {compra: 3.11, venda: 0.46}
+      PINK_CONCRETE: {compra: 3.11, venda: 0.46}
+  vidros:
+    nome: "&fVidros"
+    icone: GLASS
+    borda: WHITE_STAINED_GLASS_PANE
+    itens:
+      GLASS: {compra: 4, venda: 0.6}
+      GLASS_PANE: {compra: 2.5, venda: 0.2}
+      WHITE_STAINED_GLASS: {compra: 5.02, venda: 0.75}
+      LIGHT_GRAY_STAINED_GLASS: {compra: 5.02, venda: 0.75}
+      GRAY_STAINED_GLASS: {compra: 5.02, venda: 0.75}
+      BLACK_STAINED_GLASS: {compra: 5.02, venda: 0.75}
+      BROWN_STAINED_GLASS: {compra: 5.02, venda: 0.75}
+      RED_STAINED_GLASS: {compra: 5.02, venda: 0.75}
+      ORANGE_STAINED_GLASS: {compra: 5.02, venda: 0.75}
+      YELLOW_STAINED_GLASS: {compra: 5.02, venda: 0.75}
+      LIME_STAINED_GLASS: {compra: 5.02, venda: 0.75}
+      GREEN_STAINED_GLASS: {compra: 5.02, venda: 0.75}
+      CYAN_STAINED_GLASS: {compra: 5.02, venda: 0.75}
+      LIGHT_BLUE_STAINED_GLASS: {compra: 5.02, venda: 0.75}
+      BLUE_STAINED_GLASS: {compra: 5.02, venda: 0.75}
+      PURPLE_STAINED_GLASS: {compra: 5.02, venda: 0.75}
+      MAGENTA_STAINED_GLASS: {compra: 5.02, venda: 0.75}
+      PINK_STAINED_GLASS: {compra: 5.02, venda: 0.75}
+      WHITE_STAINED_GLASS_PANE: {compra: 2.8, venda: 0.2}
+      LIGHT_GRAY_STAINED_GLASS_PANE: {compra: 2.8, venda: 0.2}
+      GRAY_STAINED_GLASS_PANE: {compra: 2.8, venda: 0.2}
+      BLACK_STAINED_GLASS_PANE: {compra: 2.8, venda: 0.2}
+      BROWN_STAINED_GLASS_PANE: {compra: 2.8, venda: 0.2}
+      RED_STAINED_GLASS_PANE: {compra: 2.8, venda: 0.2}
+      ORANGE_STAINED_GLASS_PANE: {compra: 2.8, venda: 0.2}
+      YELLOW_STAINED_GLASS_PANE: {compra: 2.8, venda: 0.2}
+      LIME_STAINED_GLASS_PANE: {compra: 2.8, venda: 0.2}
+      GREEN_STAINED_GLASS_PANE: {compra: 2.8, venda: 0.2}
+      CYAN_STAINED_GLASS_PANE: {compra: 2.8, venda: 0.2}
+      LIGHT_BLUE_STAINED_GLASS_PANE: {compra: 2.8, venda: 0.2}
+      BLUE_STAINED_GLASS_PANE: {compra: 2.8, venda: 0.2}
+      PURPLE_STAINED_GLASS_PANE: {compra: 2.8, venda: 0.2}
+      MAGENTA_STAINED_GLASS_PANE: {compra: 2.8, venda: 0.2}
+      PINK_STAINED_GLASS_PANE: {compra: 2.8, venda: 0.2}
+      TINTED_GLASS: {compra: 19.8, venda: 2.97}
+  nether_end:
+    nome: "&5Nether e End"
+    icone: END_STONE
+    borda: PURPLE_STAINED_GLASS_PANE
+    itens:
+      NETHERRACK: {compra: 1, venda: 0.1}
+      SOUL_SAND: {compra: 8, venda: 1}
+      SOUL_SOIL: {compra: 6, venda: 0.9}
+      BASALT: {compra: 3, venda: 0.45}
+      BLACKSTONE: {compra: 3, venda: 0.45}
+      MAGMA_BLOCK: {compra: 8, venda: 1.2}
+      CRIMSON_NYLIUM: {compra: 6, venda: 0.9}
+      WARPED_NYLIUM: {compra: 6, venda: 0.9}
+      NETHER_WART_BLOCK: {compra: 55, venda: 8.25}
+      WARPED_WART_BLOCK: {compra: 20, venda: 3}
+      SHROOMLIGHT: {compra: 15, venda: 2.25}
+      GLOWSTONE_DUST: {compra: 7, venda: 1.05}
+      NETHER_BRICK: {compra: 1.5, venda: 0.22}
+      END_STONE: {compra: 6, venda: 0.8}
+      CHORUS_FRUIT: {compra: 6, venda: 0.9}
+      CHORUS_FLOWER: {compra: 40, venda: 6}
+      POPPED_CHORUS_FRUIT: {compra: 7, venda: 1.05}
+      GLOWSTONE: {compra: 30.8, venda: 4.62}
+      NETHER_BRICKS: {compra: 6.6, venda: 0.99}
+      NETHER_BRICK_STAIRS: {compra: 7.26, venda: 1.08}
+      NETHER_BRICK_SLAB: {compra: 3.63, venda: 0.54}
+      NETHER_BRICK_WALL: {compra: 7.26, venda: 1.08}
+      RED_NETHER_BRICKS: {compra: 6.6, venda: 0.99}
+      POLISHED_BASALT: {compra: 3.3, venda: 0.49}
+      SMOOTH_BASALT: {compra: 3.3, venda: 0.49}
+      BLACKSTONE_STAIRS: {compra: 3.3, venda: 0.49}
+      BLACKSTONE_SLAB: {compra: 1.65, venda: 0.24}
+      BLACKSTONE_WALL: {compra: 3.3, venda: 0.49}
+      POLISHED_BLACKSTONE: {compra: 3.3, venda: 0.49}
+      POLISHED_BLACKSTONE_STAIRS: {compra: 3.63, venda: 0.54}
+      POLISHED_BLACKSTONE_SLAB: {compra: 1.82, venda: 0.27}
+      POLISHED_BLACKSTONE_WALL: {compra: 3.63, venda: 0.54}
+      POLISHED_BLACKSTONE_BRICKS: {compra: 3.63, venda: 0.54}
+      POLISHED_BLACKSTONE_BRICK_STAIRS: {compra: 4, venda: 0.6}
+      POLISHED_BLACKSTONE_BRICK_SLAB: {compra: 2, venda: 0.3}
+      POLISHED_BLACKSTONE_BRICK_WALL: {compra: 4, venda: 0.6}
+      END_STONE_BRICKS: {compra: 6.6, venda: 0.99}
+      END_STONE_BRICK_STAIRS: {compra: 7.26, venda: 1.08}
+      END_STONE_BRICK_SLAB: {compra: 3.63, venda: 0.54}
+      END_STONE_BRICK_WALL: {compra: 7.26, venda: 1.08}
+      PURPUR_BLOCK: {compra: 7.7, venda: 1.15}
+      PURPUR_PILLAR: {compra: 8.47, venda: 1.27}
+      PURPUR_STAIRS: {compra: 8.47, venda: 1.27}
+      PURPUR_SLAB: {compra: 4.24, venda: 0.63}
+      QUARTZ_BLOCK: {compra: 22, venda: 3.3}
+      SMOOTH_QUARTZ: {compra: 24.2, venda: 3.63}
+      QUARTZ_BRICKS: {compra: 24.2, venda: 3.63}
+      QUARTZ_PILLAR: {compra: 24.2, venda: 3.63}
+      QUARTZ_STAIRS: {compra: 24.2, venda: 3.63}
+      QUARTZ_SLAB: {compra: 12.1, venda: 1.81}
+  fazenda:
+    nome: "&aFazenda"
+    icone: WHEAT
+    borda: GREEN_STAINED_GLASS_PANE
+    itens:
+      WHEAT: {compra: 4, venda: 0.6}
+      CARROT: {compra: 3, venda: 0.45}
+      POTATO: {compra: 3, venda: 0.45}
+      BEETROOT: {compra: 3, venda: 0.45}
+      SUGAR_CANE: {compra: 4, venda: 0.5}
+      PUMPKIN: {compra: 5, venda: 0.7}
+      MELON_SLICE: {compra: 1.5, venda: 0.1}
+      CACTUS: {compra: 4, venda: 0.4}
+      COCOA_BEANS: {compra: 4, venda: 0.5}
+      NETHER_WART: {compra: 6, venda: 0.8}
+      BAMBOO: {compra: 2, venda: 0.1}
+      KELP: {compra: 2, venda: 0.1}
+      SEA_PICKLE: {compra: 5, venda: 0.75}
+      SWEET_BERRIES: {compra: 3, venda: 0.3}
+      GLOW_BERRIES: {compra: 5, venda: 0.5}
+      VINE: {compra: 3, venda: 0.45}
+      LILY_PAD: {compra: 5, venda: 0.75}
+      BROWN_MUSHROOM: {compra: 4, venda: 0.6}
+      RED_MUSHROOM: {compra: 4, venda: 0.6}
+      HONEYCOMB: {compra: 6, venda: 0.9}
+      EGG: {compra: 3, venda: 0.2}
+      WHEAT_SEEDS: {compra: 1, venda: 0}
+      PUMPKIN_SEEDS: {compra: 3, venda: 0}
+      MELON_SEEDS: {compra: 3, venda: 0}
+      BEETROOT_SEEDS: {compra: 1, venda: 0}
+      TORCHFLOWER_SEEDS: {compra: 60, venda: 0}
+      PITCHER_POD: {compra: 60, venda: 0}
+      BONE_MEAL: {compra: 2.2, venda: 0}
+      MELON: {compra: 14.85, venda: 2.22}
+      HAY_BLOCK: {compra: 39.6, venda: 5.94}
+      DRIED_KELP_BLOCK: {compra: 19.8, venda: 2.97}
+      PAPER: {compra: 4.4, venda: 0.66}
+      SUGAR: {compra: 4.4, venda: 0.66}
+      DANDELION: {compra: 5, venda: 0.3}
+      POPPY: {compra: 5, venda: 0.3}
+      BLUE_ORCHID: {compra: 5, venda: 0.3}
+      ALLIUM: {compra: 5, venda: 0.3}
+      AZURE_BLUET: {compra: 5, venda: 0.3}
+      RED_TULIP: {compra: 5, venda: 0.3}
+      ORANGE_TULIP: {compra: 5, venda: 0.3}
+      WHITE_TULIP: {compra: 5, venda: 0.3}
+      PINK_TULIP: {compra: 5, venda: 0.3}
+      OXEYE_DAISY: {compra: 5, venda: 0.3}
+      CORNFLOWER: {compra: 5, venda: 0.3}
+      LILY_OF_THE_VALLEY: {compra: 5, venda: 0.3}
+      SUNFLOWER: {compra: 5, venda: 0.3}
+      LILAC: {compra: 5, venda: 0.3}
+      ROSE_BUSH: {compra: 5, venda: 0.3}
+      PEONY: {compra: 5, venda: 0.3}
+      PINK_PETALS: {compra: 5, venda: 0.3}
+      WILDFLOWERS: {compra: 5, venda: 0.3}
+      SPORE_BLOSSOM: {compra: 5, venda: 0.3}
+  comidas:
+    nome: "&cComidas"
+    icone: COOKED_BEEF
+    borda: ORANGE_STAINED_GLASS_PANE
+    itens:
+      APPLE: {compra: 5, venda: 0.7}
+      BAKED_POTATO: {compra: 4, venda: 0.5}
+      BEEF: {compra: 7, venda: 1.05}
+      PORKCHOP: {compra: 7, venda: 1.05}
+      CHICKEN: {compra: 6, venda: 0.9}
+      MUTTON: {compra: 6, venda: 0.9}
+      RABBIT: {compra: 6, venda: 0.9}
+      COD: {compra: 5, venda: 0.75}
+      SALMON: {compra: 6, venda: 0.9}
+      TROPICAL_FISH: {compra: 8, venda: 1.2}
+      HONEY_BOTTLE: {compra: 15, venda: 2.25}
+      BREAD: {compra: 13.2, venda: 1.98}
+      COOKED_BEEF: {compra: 7.7, venda: 1.15}
+      COOKED_PORKCHOP: {compra: 7.7, venda: 1.15}
+      COOKED_CHICKEN: {compra: 6.6, venda: 0.99}
+      COOKED_MUTTON: {compra: 6.6, venda: 0.99}
+      COOKED_RABBIT: {compra: 6.6, venda: 0.99}
+      COOKED_COD: {compra: 5.5, venda: 0.82}
+      COOKED_SALMON: {compra: 6.6, venda: 0.99}
+      DRIED_KELP: {compra: 2.2, venda: 0.33}
+      COOKIE: {compra: 1.65, venda: 0.24}
+      PUMPKIN_PIE: {compra: 13.64, venda: 2.04}
+      GOLDEN_CARROT: {compra: 35.6, venda: 5.34}
+      GOLDEN_APPLE: {compra: 269.5, venda: 0}
+      CAKE: {compra: 45, venda: 0}
+  mobs:
+    nome: "&4Itens de mobs"
+    icone: BONE
+    borda: RED_STAINED_GLASS_PANE
+    itens:
+      ROTTEN_FLESH: {compra: 2, venda: 0.2}
+      BONE: {compra: 6.6, venda: 0.6}
+      STRING: {compra: 4, venda: 0.5}
+      GUNPOWDER: {compra: 8, venda: 1}
+      SPIDER_EYE: {compra: 5, venda: 0.7}
+      SLIME_BALL: {compra: 10, venda: 1.2}
+      LEATHER: {compra: 8, venda: 1.2}
+      RABBIT_HIDE: {compra: 3, venda: 0.45}
+      RABBIT_FOOT: {compra: 25, venda: 3.75}
+      FEATHER: {compra: 3, venda: 0.4}
+      INK_SAC: {compra: 4.5, venda: 0.4}
+      GLOW_INK_SAC: {compra: 8, venda: 1.2}
+      ENDER_PEARL: {compra: 25, venda: 3}
+      BLAZE_ROD: {compra: 30, venda: 4}
+      MAGMA_CREAM: {compra: 26, venda: 3.9}
+      PHANTOM_MEMBRANE: {compra: 20, venda: 2.5}
+      GHAST_TEAR: {compra: 60, venda: 8}
+      PRISMARINE_SHARD: {compra: 6, venda: 0.9}
+      PRISMARINE_CRYSTALS: {compra: 8, venda: 1.2}
+      SHULKER_SHELL: {compra: 300, venda: 40}
+      NAUTILUS_SHELL: {compra: 60, venda: 8}
+      TURTLE_SCUTE: {compra: 60, venda: 9}
+      ARMADILLO_SCUTE: {compra: 30, venda: 4.5}
+      BREEZE_ROD: {compra: 60, venda: 9}
+      WITHER_SKELETON_SKULL: {compra: 2500, venda: 0}
+      TOTEM_OF_UNDYING: {compra: 1500, venda: 0}
+  redstone:
+    nome: "&cRedstone"
+    icone: REDSTONE_TORCH
+    borda: RED_STAINED_GLASS_PANE
+    itens:
+      REDSTONE_TORCH: {compra: 5.83, venda: 0.87}
+      REPEATER: {compra: 27.13, venda: 4.06}
+      COMPARATOR: {compra: 34.64, venda: 5.19}
+      REDSTONE_LAMP: {compra: 51.48, venda: 7.72}
+      LEVER: {compra: 3.63, venda: 0.54}
+      STONE_BUTTON: {compra: 3.3, venda: 0.49}
+      OAK_BUTTON: {compra: 2.42, venda: 0.36}
+      STONE_PRESSURE_PLATE: {compra: 6.6, venda: 0.99}
+      OAK_PRESSURE_PLATE: {compra: 4.84, venda: 0.72}
+      PISTON: {compra: 42.46, venda: 6.36}
+      STICKY_PISTON: {compra: 57.71, venda: 8.65}
+      OBSERVER: {compra: 27.5, venda: 4.12}
+      CHEST: {compra: 19.36, venda: 2.9}
+      TRIPWIRE_HOOK: {compra: 12.93, venda: 1.93}
+      TRAPPED_CHEST: {compra: 35.52, venda: 5.32}
+      HOPPER: {compra: 131.3, venda: 19.69}
+      DROPPER: {compra: 19.8, venda: 2.97}
+      DISPENSER: {compra: 39.27, venda: 5.89}
+      DAYLIGHT_DETECTOR: {compra: 33.7, venda: 5.05}
+      TARGET: {compra: 61.16, venda: 9.17}
+      NOTE_BLOCK: {compra: 23.76, venda: 3.56}
+      TNT: {compra: 52.8, venda: 7.92}
+      IRON_DOOR: {compra: 44, venda: 6.6}
+      IRON_TRAPDOOR: {compra: 88, venda: 13.2}
+      RAIL: {compra: 8.34, venda: 1.25}
+      POWERED_RAIL: {compra: 33.98, venda: 5.09}
+      DETECTOR_RAIL: {compra: 23.95, venda: 3.59}
+      ACTIVATOR_RAIL: {compra: 23.55, venda: 3.53}
+      MINECART: {compra: 110, venda: 16.5}
+      CRAFTER: {compra: 150.26, venda: 22.53}
+  ferramentas:
+    nome: "&9Ferramentas e armas"
+    icone: DIAMOND_PICKAXE
+    borda: BLUE_STAINED_GLASS_PANE
+    itens:
+      WOODEN_SWORD: {compra: 6.27, venda: 0.94}
+      STONE_SWORD: {compra: 5.83, venda: 0.87}
+      COPPER_SWORD: {compra: 14.63, venda: 2.19}
+      IRON_SWORD: {compra: 45.43, venda: 6.81}
+      GOLDEN_SWORD: {compra: 67.43, venda: 10.11}
+      DIAMOND_SWORD: {compra: 441.43, venda: 66.21}
+      WOODEN_PICKAXE: {compra: 10.12, venda: 1.51}
+      STONE_PICKAXE: {compra: 9.46, venda: 1.41}
+      COPPER_PICKAXE: {compra: 22.66, venda: 3.39}
+      IRON_PICKAXE: {compra: 68.86, venda: 10.32}
+      GOLDEN_PICKAXE: {compra: 101.86, venda: 15.27}
+      DIAMOND_PICKAXE: {compra: 662.86, venda: 99.42}
+      WOODEN_AXE: {compra: 10.12, venda: 1.51}
+      STONE_AXE: {compra: 9.46, venda: 1.41}
+      COPPER_AXE: {compra: 22.66, venda: 3.39}
+      IRON_AXE: {compra: 68.86, venda: 10.32}
+      GOLDEN_AXE: {compra: 101.86, venda: 15.27}
+      DIAMOND_AXE: {compra: 662.86, venda: 99.42}
+      WOODEN_SHOVEL: {compra: 5.28, venda: 0.79}
+      STONE_SHOVEL: {compra: 5.06, venda: 0.75}
+      COPPER_SHOVEL: {compra: 9.46, venda: 1.41}
+      IRON_SHOVEL: {compra: 24.86, venda: 3.72}
+      GOLDEN_SHOVEL: {compra: 35.86, venda: 5.37}
+      DIAMOND_SHOVEL: {compra: 222.86, venda: 33.42}
+      WOODEN_HOE: {compra: 7.7, venda: 1.15}
+      STONE_HOE: {compra: 7.26, venda: 1.08}
+      COPPER_HOE: {compra: 16.06, venda: 2.4}
+      IRON_HOE: {compra: 46.86, venda: 7.02}
+      GOLDEN_HOE: {compra: 68.86, venda: 10.32}
+      DIAMOND_HOE: {compra: 442.86, venda: 66.42}
+      BOW: {compra: 17.49, venda: 2.62}
+      CROSSBOW: {compra: 49.32, venda: 7.39}
+      ARROW: {compra: 2.01, venda: 0.3}
+      SPECTRAL_ARROW: {compra: 16.51, venda: 2.47}
+      SHIELD: {compra: 36.52, venda: 5.47}
+      SHEARS: {compra: 44, venda: 6.6}
+      FLINT_AND_STEEL: {compra: 25.3, venda: 3.79}
+      FISHING_ROD: {compra: 13.09, venda: 1.96}
+  armaduras:
+    nome: "&3Armaduras"
+    icone: DIAMOND_CHESTPLATE
+    borda: CYAN_STAINED_GLASS_PANE
+    itens:
+      LEATHER_HELMET: {compra: 44, venda: 6.6}
+      LEATHER_CHESTPLATE: {compra: 70.4, venda: 10.56}
+      LEATHER_LEGGINGS: {compra: 61.6, venda: 9.24}
+      LEATHER_BOOTS: {compra: 35.2, venda: 5.28}
+      COPPER_HELMET: {compra: 33, venda: 4.95}
+      COPPER_CHESTPLATE: {compra: 52.8, venda: 7.92}
+      COPPER_LEGGINGS: {compra: 46.2, venda: 6.93}
+      COPPER_BOOTS: {compra: 26.4, venda: 3.96}
+      IRON_HELMET: {compra: 110, venda: 16.5}
+      IRON_CHESTPLATE: {compra: 176, venda: 26.4}
+      IRON_LEGGINGS: {compra: 154, venda: 23.1}
+      IRON_BOOTS: {compra: 88, venda: 13.2}
+      GOLDEN_HELMET: {compra: 165, venda: 24.75}
+      GOLDEN_CHESTPLATE: {compra: 264, venda: 39.6}
+      GOLDEN_LEGGINGS: {compra: 231, venda: 34.65}
+      GOLDEN_BOOTS: {compra: 132, venda: 19.8}
+      DIAMOND_HELMET: {compra: 1100, venda: 165}
+      DIAMOND_CHESTPLATE: {compra: 1760, venda: 264}
+      DIAMOND_LEGGINGS: {compra: 1540, venda: 231}
+      DIAMOND_BOOTS: {compra: 880, venda: 132}
+  decoracao:
+    nome: "&bDecoração"
+    icone: LANTERN
+    borda: YELLOW_STAINED_GLASS_PANE
+    itens:
+      TORCH: {compra: 2.56, venda: 0}
+      SOUL_TORCH: {compra: 4.21, venda: 0}
+      LANTERN: {compra: 24.38, venda: 3.65}
+      SOUL_LANTERN: {compra: 26.2, venda: 3.93}
+      CAMPFIRE: {compra: 39.49, venda: 5.92}
+      IRON_CHAIN: {compra: 27.39, venda: 4.1}
+      IRON_BARS: {compra: 8.25, venda: 1.23}
+      LADDER: {compra: 3.34, venda: 0.5}
+      SCAFFOLDING: {compra: 2.94, venda: 0.44}
+      PAINTING: {compra: 20.24, venda: 3.03}
+      ITEM_FRAME: {compra: 20.24, venda: 3.03}
+      GLOW_ITEM_FRAME: {compra: 31.07, venda: 4.66}
+      ARMOR_STAND: {compra: 10.59, venda: 1.58}
+      FLOWER_POT: {compra: 9.08, venda: 1.36}
+      BOOK: {compra: 23.32, venda: 3.49}
+      BOOKSHELF: {compra: 91.48, venda: 13.72}
+      CANDLE: {compra: 11, venda: 1.65}
+      PRISMARINE: {compra: 26.4, venda: 3.96}
+      PRISMARINE_BRICKS: {compra: 59.4, venda: 8.91}
+      DARK_PRISMARINE: {compra: 57.75, venda: 8.66}
+      SEA_LANTERN: {compra: 70.4, venda: 10.56}
+      WHITE_BED: {compra: 33.66, venda: 5.04}
+      WHITE_BANNER: {compra: 54.23, venda: 8.13}
+  utilidades:
+    nome: "&fUtilidades"
+    icone: CRAFTING_TABLE
+    borda: LIGHT_GRAY_STAINED_GLASS_PANE
+    itens:
+      CRAFTING_TABLE: {compra: 9.68, venda: 1.45}
+      FURNACE: {compra: 17.6, venda: 2.64}
+      BLAST_FURNACE: {compra: 140.25, venda: 21.03}
+      SMOKER: {compra: 54.56, venda: 8.18}
+      BARREL: {compra: 17.19, venda: 2.57}
+      STONECUTTER: {compra: 31.9, venda: 4.78}
+      SMITHING_TABLE: {compra: 53.68, venda: 8.05}
+      GRINDSTONE: {compra: 9.52, venda: 1.42}
+      LOOM: {compra: 13.64, venda: 2.04}
+      CARTOGRAPHY_TABLE: {compra: 19.36, venda: 2.9}
+      FLETCHING_TABLE: {compra: 16.28, venda: 2.44}
+      COMPOSTER: {compra: 9.32, venda: 1.39}
+      LECTERN: {compra: 105.96, venda: 15.89}
+      BREWING_STAND: {compra: 39.6, venda: 5.94}
+      CAULDRON: {compra: 154, venda: 23.1}
+      ANVIL: {compra: 741.4, venda: 111.21}
+      ENCHANTING_TABLE: {compra: 641.66, venda: 96.24}
+      ENDER_CHEST: {compra: 412.5, venda: 61.87}
+      BUCKET: {compra: 66, venda: 9.9}
+      WATER_BUCKET: {compra: 75, venda: 0}
+      LAVA_BUCKET: {compra: 110, venda: 0}
+      MILK_BUCKET: {compra: 80, venda: 0}
+      SADDLE: {compra: 200, venda: 0}
+      NAME_TAG: {compra: 150, venda: 0}
+      LEAD: {compra: 30, venda: 0}
+      EXPERIENCE_BOTTLE: {compra: 40, venda: 0}
+      ENDER_EYE: {compra: 60, venda: 0}
+      ELYTRA: {compra: 8000, venda: 0}
+      HEART_OF_THE_SEA: {compra: 1500, venda: 0}
+      CLOCK: {compra: 136.4, venda: 20.46}
+      COMPASS: {compra: 92.4, venda: 13.86}
+      MAP: {compra: 140.36, venda: 21.05}
+      SPYGLASS: {compra: 22, venda: 3.3}
+      GLASS_BOTTLE: {compra: 4.4, venda: 0.66}
+      FIREWORK_ROCKET: {compra: 4.55, venda: 0}
+      OAK_BOAT: {compra: 12.1, venda: 1.81}
