@@ -9,6 +9,8 @@ import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -32,15 +34,61 @@ final class Bank implements Currency {
     /** 10 trilhoes; longe do limite do long e do que um double representa com exatidao. */
     private static final long MAX_CENTS = 1_000_000_000_000_000L;
 
+    /** Movimentos guardados por conta: uma pagina do menu. */
+    private static final int STATEMENT_SIZE = 28;
+    /** Quem some por muito tempo recebe no maximo estes dias de rendimento. */
+    private static final int MAX_INTEREST_DAYS = 7;
+
+    /** Uma linha do extrato. */
+    static final class Entry {
+        final long time;
+        final long cents;
+        final String text;
+
+        Entry(long time, long cents, String text) {
+            this.time = time;
+            this.cents = cents;
+            this.text = text;
+        }
+    }
+
     static final class Account {
         final UUID owner;
         final String name;
+        /** Dinheiro na mao, usado nas compras. */
         final long cents;
+        /** Poupanca. */
+        final long saved;
+        /** Ultimo dia em que a poupanca rendeu, ou em que comecou. null = nunca guardou. */
+        final LocalDate interestDay;
+        /** Do mais novo para o mais antigo. */
+        final List<Entry> statement;
 
-        Account(UUID owner, String name, long cents) {
+        Account(UUID owner, String name, long cents, long saved, LocalDate interestDay, List<Entry> statement) {
             this.owner = owner;
             this.name = name;
             this.cents = cents;
+            this.saved = saved;
+            this.interestDay = interestDay;
+            this.statement = statement;
+        }
+
+        long total() {
+            return cents + saved;
+        }
+
+        Account withName(String newName) {
+            return new Account(owner, newName, cents, saved, interestDay, statement);
+        }
+
+        /** Novos valores e uma linha no extrato. text null = sem linha. */
+        Account with(long newCents, long newSaved, LocalDate newInterestDay, long delta, String text) {
+            List<Entry> lines = new ArrayList<>(statement);
+            if (text != null) {
+                lines.add(0, new Entry(System.currentTimeMillis(), delta, text));
+                lines = new ArrayList<>(lines.subList(0, Math.min(lines.size(), STATEMENT_SIZE)));
+            }
+            return new Account(owner, name, newCents, newSaved, newInterestDay, lines);
         }
     }
 
@@ -69,13 +117,26 @@ final class Bank implements Currency {
             Properties data = new Properties();
             try (Reader reader = Files.newBufferedReader(file.toPath(), StandardCharsets.UTF_8)) {
                 data.load(reader);
+                String day = data.getProperty("rendimento", "");
                 accounts.put(owner, new Account(owner, data.getProperty("nome", "?"),
-                        Long.parseLong(data.getProperty("centavos", ""))));
+                        Long.parseLong(data.getProperty("centavos", "")), Long.parseLong(data.getProperty("poupanca", "0")),
+                        day.isEmpty() ? null : LocalDate.parse(day), readStatement(data)));
             } catch (IOException | RuntimeException e) {
                 unreadable.add(owner);
                 plugin.getLogger().log(Level.SEVERE, "Saldo ilegivel, conta bloqueada (arquivo nao alterado): " + file, e);
             }
         }
+    }
+
+    private static List<Entry> readStatement(Properties data) {
+        List<Entry> lines = new ArrayList<>();
+        for (int i = 0; i < STATEMENT_SIZE; i++) {
+            String[] parts = data.getProperty("extrato." + i, "").split("\\|", 3);
+            if (parts.length == 3) {
+                lines.add(new Entry(Long.parseLong(parts[0]), Long.parseLong(parts[1]), parts[2]));
+            }
+        }
+        return lines;
     }
 
     /** Grava e so entao passa a valer. Lanca IllegalStateException se nao der, e nada muda. */
@@ -86,6 +147,14 @@ final class Bank implements Currency {
         Properties data = new Properties();
         data.setProperty("nome", account.name);
         data.setProperty("centavos", String.valueOf(account.cents));
+        data.setProperty("poupanca", String.valueOf(account.saved));
+        if (account.interestDay != null) {
+            data.setProperty("rendimento", account.interestDay.toString());
+        }
+        for (int i = 0; i < account.statement.size(); i++) {
+            Entry entry = account.statement.get(i);
+            data.setProperty("extrato." + i, entry.time + "|" + entry.cents + "|" + entry.text);
+        }
         File file = new File(folder, account.owner + ".properties");
         File temp = new File(folder, account.owner + ".properties.tmp");
         try {
@@ -102,6 +171,26 @@ final class Bank implements Currency {
 
     // ---------------------------------------------------------------- contas
 
+    /**
+     * Cidades, faccoes e lojas de outros plugins tambem abrem contas, como "town-Centro".
+     * Elas guardam dinheiro normalmente, mas ficam fora do ranking e do /peconomia.
+     */
+    static boolean isPlayerName(String name) {
+        return name == null || name.equals("?") || name.matches("[.*+]?\\w{1,16}");
+    }
+
+    private List<Account> playerAccounts() {
+        List<Account> players = new ArrayList<>(accounts.values());
+        players.removeIf(account -> !isPlayerName(account.name));
+        return players;
+    }
+
+    /** Conta que nao e de um jogador, com saldo zero. O id e o que o Bukkit da a um nome desconhecido. */
+    synchronized void createForPlugin(String name) {
+        UUID id = UUID.nameUUIDFromBytes(("OfflinePlayer:" + name).getBytes(StandardCharsets.UTF_8));
+        store(new Account(id, name, 0L, 0L, null, new ArrayList<>()));
+    }
+
     /** Conta atual ou uma nova com o saldo inicial, que so e gravada na primeira mudanca ou entrada. */
     private Account account(OfflinePlayer player) {
         Account found = accounts.get(player.getUniqueId());
@@ -109,8 +198,9 @@ final class Bank implements Currency {
             return found;
         }
         String name = player.getName() == null ? "?" : player.getName();
-        long start = unreadable.contains(player.getUniqueId()) ? 0L : toCents(plugin.settings().startingBalance());
-        return new Account(player.getUniqueId(), name, start);
+        long start = unreadable.contains(player.getUniqueId()) || !isPlayerName(name)
+                ? 0L : toCents(plugin.settings().startingBalance());
+        return new Account(player.getUniqueId(), name, start, 0L, null, new ArrayList<>());
     }
 
     /** Cria a conta na primeira entrada e mantem o nome atualizado. */
@@ -120,7 +210,7 @@ final class Bank implements Currency {
             return;
         }
         try {
-            store(new Account(account.owner, player.getName(), account.cents));
+            store(account.withName(player.getName()));
         } catch (IllegalStateException e) {
             plugin.getLogger().log(Level.SEVERE, "Falha ao abrir a conta de " + player.getName(), e);
         }
@@ -139,10 +229,11 @@ final class Bank implements Currency {
         return null;
     }
 
+    /** Soma o dinheiro na mao e a poupanca. */
     synchronized List<Account> richest(int count) {
-        List<Account> sorted = new ArrayList<>(accounts.values());
-        sorted.sort((a, b) -> Long.compare(b.cents, a.cents));
-        return sorted.subList(0, Math.min(count, sorted.size()));
+        List<Account> sorted = playerAccounts();
+        sorted.sort((a, b) -> Long.compare(b.total(), a.total()));
+        return new ArrayList<>(sorted.subList(0, Math.min(count, sorted.size())));
     }
 
     // ---------------------------------------------------------------- movimentos
@@ -159,12 +250,16 @@ final class Bank implements Currency {
         return cents;
     }
 
-    private void change(OfflinePlayer player, long newCents) {
-        if (newCents < 0 || newCents > MAX_CENTS) {
-            throw new IllegalStateException("Saldo fora do limite: " + newCents);
+    private static void checkRange(long cents) {
+        if (cents < 0 || cents > MAX_CENTS) {
+            throw new IllegalStateException("Saldo fora do limite: " + cents);
         }
+    }
+
+    private void change(OfflinePlayer player, long newCents, String reason) {
+        checkRange(newCents);
         Account account = account(player);
-        store(new Account(account.owner, account.name, newCents));
+        store(account.with(newCents, account.saved, account.interestDay, newCents - account.cents, reason));
     }
 
     @Override
@@ -173,42 +268,79 @@ final class Bank implements Currency {
     }
 
     @Override
-    public synchronized void withdraw(OfflinePlayer player, double amount) {
-        change(player, account(player).cents - checkedCents(amount));
+    public synchronized void withdraw(OfflinePlayer player, double amount, String reason) {
+        change(player, account(player).cents - checkedCents(amount), reason);
     }
 
     @Override
-    public synchronized void deposit(OfflinePlayer player, double amount) {
-        change(player, account(player).cents + checkedCents(amount));
+    public synchronized void deposit(OfflinePlayer player, double amount, String reason) {
+        change(player, account(player).cents + checkedCents(amount), reason);
     }
 
-    synchronized void set(OfflinePlayer player, double amount) {
-        change(player, checkedCents(amount));
+    synchronized void set(OfflinePlayer player, double amount, String reason) {
+        change(player, checkedCents(amount), reason);
     }
 
-    /** Se o deposito falhar, devolve a quem pagou. */
-    synchronized void transfer(OfflinePlayer from, OfflinePlayer to, double amount) {
-        withdraw(from, amount);
+    /** Se o deposito falhar, a conta de quem pagou volta a ser exatamente a de antes. */
+    synchronized void transfer(OfflinePlayer from, OfflinePlayer to, double amount, String fromReason, String toReason) {
+        Account before = account(from);
+        withdraw(from, amount, fromReason);
         try {
-            deposit(to, amount);
+            deposit(to, amount, toReason);
         } catch (RuntimeException e) {
-            deposit(from, amount);
+            store(before);
             throw e;
         }
+    }
+
+    synchronized List<Entry> statement(OfflinePlayer player) {
+        return new ArrayList<>(account(player).statement);
+    }
+
+    // ---------------------------------------------------------------- poupanca
+
+    synchronized double saved(OfflinePlayer player) {
+        return account(player).saved / 100.0;
+    }
+
+    /** saving = da mao para a poupanca; senao, o contrario. Lanca excecao se nao houver o suficiente. */
+    synchronized void moveSavings(OfflinePlayer player, double amount, boolean saving, LocalDate today, String reason) {
+        long cents = checkedCents(amount);
+        Account account = account(player);
+        long delta = saving ? -cents : cents;
+        checkRange(account.cents + delta);
+        checkRange(account.saved - delta);
+        // Comecando do zero, o primeiro rendimento e so no dia seguinte.
+        LocalDate day = account.saved == 0 || account.interestDay == null ? today : account.interestDay;
+        store(account.with(account.cents + delta, account.saved - delta, day, delta, reason));
+    }
+
+    /** Rende uma vez por dia, com no maximo maximum por dia. Retorna quanto rendeu agora. */
+    synchronized double creditInterest(OfflinePlayer player, LocalDate today, double percent, double maximum, String reason) {
+        Account account = accounts.get(player.getUniqueId());
+        if (account == null || account.saved <= 0 || account.interestDay == null || !today.isAfter(account.interestDay)) {
+            return 0.0;
+        }
+        long days = Math.min(MAX_INTEREST_DAYS, ChronoUnit.DAYS.between(account.interestDay, today));
+        long saved = account.saved;
+        for (long day = 0; day < days; day++) {
+            long earned = Math.min((long) Math.floor(saved * percent / 100.0), toCents(maximum));
+            saved = Math.min(MAX_CENTS, saved + Math.max(0L, earned));
+        }
+        long earned = saved - account.saved;
+        store(account.with(account.cents, saved, today, earned, earned > 0 ? reason : null));
+        return earned / 100.0;
     }
 
     // ---------------------------------------------------------------- todas as contas
 
     synchronized int accountCount() {
-        return accounts.size();
+        return playerAccounts().size();
     }
 
+    /** Na mao e na poupanca. */
     synchronized double totalMoney() {
-        long cents = 0;
-        for (Account account : accounts.values()) {
-            cents += account.cents;
-        }
-        return cents / 100.0;
+        return totalAfter(cents -> cents, false);
     }
 
     /** Saldos entre 0 e o maximo. A mesma conta e usada na previa e na mudanca de verdade. */
@@ -216,10 +348,11 @@ final class Bank implements Currency {
         return Math.max(0L, Math.min(MAX_CENTS, change.applyAsLong(cents)));
     }
 
-    synchronized double totalAfter(LongUnaryOperator change) {
+    /** withSavings: a mudanca vale tambem para a poupanca. */
+    synchronized double totalAfter(LongUnaryOperator change, boolean withSavings) {
         long cents = 0;
-        for (Account account : accounts.values()) {
-            cents += clamped(change, account.cents);
+        for (Account account : playerAccounts()) {
+            cents += clamped(change, account.cents) + (withSavings ? clamped(change, account.saved) : account.saved);
         }
         return cents / 100.0;
     }
@@ -235,12 +368,34 @@ final class Bank implements Currency {
         return name;
     }
 
-    /** Muda todas as contas. Retorna em quantas nao foi possivel gravar; essas ficam como estavam. */
-    synchronized int changeAll(LongUnaryOperator change) {
+    /** Troca o dinheiro na mao de cada jogador pelo valor dado. A poupanca fica. Retorna quantas falharam. */
+    synchronized int replaceBalances(Map<OfflinePlayer, Double> balances, String reason) {
         int failed = 0;
-        for (Account account : new ArrayList<>(accounts.values())) {
+        for (Map.Entry<OfflinePlayer, Double> entry : balances.entrySet()) {
             try {
-                store(new Account(account.owner, account.name, clamped(change, account.cents)));
+                set(entry.getKey(), entry.getValue(), reason);
+            } catch (RuntimeException e) {
+                failed++;
+                plugin.getLogger().log(Level.SEVERE, "Saldo nao trazido: " + entry.getKey().getName(), e);
+            }
+        }
+        return failed;
+    }
+
+    /** O valor mais perto que uma conta aceita. */
+    double acceptable(double amount) {
+        double positive = amount > 0.0 ? Math.min(amount, MAX_CENTS / 100.0) : 0.0; // NaN tambem vira 0
+        return isDecimal() ? Math.floor(positive * 100.0 + 0.0001) / 100.0 : Math.floor(positive);
+    }
+
+    /** Muda todas as contas de jogadores. Retorna em quantas nao foi possivel gravar; essas ficam como estavam. */
+    synchronized int changeAll(LongUnaryOperator change, boolean withSavings, String reason) {
+        int failed = 0;
+        for (Account account : playerAccounts()) {
+            try {
+                long cents = clamped(change, account.cents);
+                long saved = withSavings ? clamped(change, account.saved) : account.saved;
+                store(account.with(cents, saved, account.interestDay, cents + saved - account.total(), reason));
             } catch (IllegalStateException e) {
                 failed++;
                 plugin.getLogger().log(Level.SEVERE, "Saldo nao alterado: " + account.name, e);

@@ -142,6 +142,16 @@ final class Settings {
         return Math.max(0.0, config.getDouble("dinheiro.saldo-inicial"));
     }
 
+    /** Porcentagem por dia da poupanca. 0 = nao rende. */
+    double interestPercent() {
+        return Math.max(0.0, Math.min(100.0, config.getDouble("banco.rendimento-diario")));
+    }
+
+    /** Maximo que uma poupanca rende por dia, em dinheiro. */
+    double interestMaximum() {
+        return Math.max(0.0, config.getDouble("banco.rendimento-maximo"));
+    }
+
     String currencySingular() {
         return config.getString("dinheiro.nome-singular");
     }

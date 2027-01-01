@@ -5,7 +5,8 @@ dinheiro:
   # auto    = usa o dinheiro de outro plugin (Vault), se houver; senão, o do próprio LojaPlus
   # proprio = sempre o do LojaPlus. Com o Vault instalado, os outros plugins também passam a usá-lo
   # vault   = só o de outro plugin
-  # Mudar isto exige reiniciar o servidor, e os saldos não passam de um para o outro.
+  # Mudar isto exige reiniciar o servidor. Também dá pelo jogo: /pdinheiro modo <auto, proprio ou vault>
+  # Para trazer os saldos do outro plugin para o LojaPlus: /pimportar dinheiro
   modo: auto
   # As opções abaixo também mudam pelo jogo: /pdinheiro nome, inicial e formato
   nome-singular: "moeda"
@@ -16,6 +17,14 @@ dinheiro:
   centavos: true
   # Quanto cada jogador recebe ao entrar pela primeira vez
   saldo-inicial: 100
+
+# Poupança do banco (/pbanco). Só funciona com o dinheiro do próprio LojaPlus.
+# Também dá para mudar pelo jogo: /pbanco rendimento <porcentagem> [máximo]
+banco:
+  # Quanto o dinheiro guardado rende por dia, em %. 0 = não rende
+  rendimento-diario: 1
+  # O máximo que cada jogador ganha por dia com a poupança
+  rendimento-maximo: 100
 
 # Quanto cada jogador pode ganhar por dia vendendo para o servidor.
 # Se uma venda passar do limite, ela é cancelada por inteiro e os itens ficam com o jogador.
@@ -274,3 +283,62 @@ mensagens:
   preco-confirmar: "&a&lConfirmar"
   preco-alterado: "&aPreço de &f%item% &aagora é &f%preco%&a."
   preco-digite: "&fPreço de cada &e%item%&f. Use só números, como 100 ou 2,50:"
+  valor-tudo: "&eTudo: %valor%"
+  titulo-banco: "&6&l✦ Banco ✦"
+  titulo-transferir: "&6&lPara quem?"
+  titulo-transferir-para: "&6&lPara %jogador%"
+  titulo-guardar: "&6&lGuardar dinheiro"
+  titulo-retirar: "&6&lRetirar dinheiro"
+  titulo-extrato: "&6&lExtrato"
+  titulo-ricos: "&6&lMais ricos"
+  banco-abrir: "&6Banco"
+  banco-abrir-descricao: "&7Transferir, guardar e ver o extrato"
+  banco-guardado: "&7Na poupança: &a%valor%"
+  banco-transferir: "&aTransferir"
+  banco-transferir-descricao: "&7Envie dinheiro para quem está online"
+  banco-extrato: "&eExtrato"
+  banco-extrato-descricao: "&7Veja o que entrou e saiu"
+  banco-ricos: "&6Mais ricos"
+  banco-ricos-descricao: "&7Os 10 maiores saldos"
+  banco-guardar: "&bGuardar na poupança"
+  banco-retirar: "&dRetirar da poupança"
+  banco-rendimento: "&7Rende %porcentagem%% por dia, até %maximo%"
+  banco-sem-rendimento: "&7Guarde para não gastar"
+  banco-ninguem: "&eNinguém mais está online. Para alguém offline: /ppagar <jogador> <valor>"
+  banco-sem-dinheiro: "&cNão há dinheiro para isso."
+  banco-so-tem: "&cSó há &f%valor%&c."
+  banco-quanto: "&fQuanto? Disponível: &a%valor%"
+  banco-guardou: "&aVocê guardou &f%valor% &ana poupança."
+  banco-retirou: "&aVocê retirou &f%valor% &ada poupança."
+  banco-rendeu: "&aSua poupança rendeu &f%valor%&a."
+  banco-ajuda: "&cUse: &f/pbanco rendimento <porcentagem por dia> [máximo por dia]&c. Exemplo: &f/pbanco rendimento 1 100&c. Com 0, não rende."
+  banco-rendimento-mudou: "&aA poupança agora rende &f%porcentagem%% &apor dia, até &f%maximo%&a."
+  extrato-vazio: "&eNenhum movimento ainda."
+  extrato-data: "&8%data%"
+  extrato-comprou: "&7Comprou %quantidade%x %item% do servidor"
+  extrato-vendeu: "&7Vendeu %quantidade%x %item% ao servidor"
+  extrato-comprou-de: "&7Comprou %quantidade%x %item% de %jogador%"
+  extrato-vendeu-para: "&7Vendeu %quantidade%x %item% para %jogador%"
+  extrato-pendente: "&7Vendas enquanto estava fora"
+  extrato-enviou: "&7Enviou para %jogador%"
+  extrato-recebeu: "&7Recebeu de %jogador%"
+  extrato-equipe: "&7Alterado pela equipe"
+  extrato-economia: "&7Mudança na economia do servidor"
+  extrato-outro-plugin: "&7Movimento de outro plugin"
+  extrato-guardou: "&7Guardou na poupança"
+  extrato-retirou: "&7Retirou da poupança"
+  extrato-rendeu: "&7Rendimento da poupança"
+  inicio-perfil: "&eSeu perfil"
+  inicio-vender: "&aVender itens"
+  integracao: "&6Ligação com outros plugins:\n&7Modo: &f%modo%\n&7Dinheiro em uso: &f%uso%\n&7Outro plugin de dinheiro: &f%outro%\n&7Vault: &f%vault%\n&7PlaceholderAPI: &f%papi%"
+  integracao-ligado: "ligado"
+  integracao-falta: "não instalado"
+  integracao-nenhum: "nenhum"
+  dinheiro-ajuda-modo: "&e/pdinheiro modo <auto, proprio ou vault> &7- escolhe o dinheiro do servidor\n&7  auto: o de outro plugin, se houver\n&7  proprio: o do LojaPlus, em todos os plugins\n&7  vault: só o de outro plugin"
+  dinheiro-modo-mudou: "&aModo &f%modo% &agravado. &eReinicie o servidor para valer. Os saldos não passam sozinhos: para trazer os do outro plugin ao LojaPlus, use &f/pimportar dinheiro&e."
+  importar-dinheiro-modo: "&cO LojaPlus precisa ser o dinheiro do servidor. Use &f/pdinheiro modo proprio&c, reinicie e tente de novo."
+  importar-dinheiro-nenhum: "&cNão encontrei outro plugin de dinheiro. Ele e o Vault precisam estar ligados."
+  importar-dinheiro-previa: "&6Encontrei &f%contas% &6contas em &f%plugin%&6, com &f%total% &6no total.\n&eO dinheiro na mão desses jogadores será trocado por esses valores. A poupança não muda, e uma cópia é guardada antes.\n&ePara fazer: &f/pimportar dinheiro confirmar"
+  importar-dinheiro-feito: "&a%contas% saldos trazidos de &f%plugin%&a. Cópia dos antigos: &fbackups/%backup%"
+  extrato-importado: "&7Saldo trazido de %plugin%"
+  importar-dinheiro-vazio: "&cNenhum jogador tem conta em &f%plugin%&c."

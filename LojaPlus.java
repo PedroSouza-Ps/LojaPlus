@@ -6,10 +6,12 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.LongUnaryOperator;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -33,9 +35,10 @@ public final class LojaPlus extends JavaPlugin {
 
     /** Cada um existe como /p<nome> e tambem como /p <nome>. */
     private static final List<String> COMMANDS = Arrays.asList("loja", "minhaloja", "criarloja", "additem", "listaritem",
-            "reporitem", "removeitem", "removerloja", "recolher", "vender", "valorinv", "limitevenda", "saldo", "pagar", "top",
+            "reporitem", "removeitem", "removerloja", "recolher", "vender", "valorinv", "limitevenda", "banco", "saldo", "pagar", "top",
             "admin", "editar", "importar", "dinheiro", "economia", "lojaplus");
-    private static final List<String> MONEY_ACTIONS = Arrays.asList("dar", "tirar", "definir", "nome", "inicial", "formato", "ver");
+    private static final List<String> MONEY_ACTIONS = Arrays.asList("dar", "tirar", "definir", "nome", "inicial", "formato", "ver", "modo");
+    private static final List<String> MONEY_MODES = Arrays.asList("auto", "proprio", "vault");
     private static final List<String> EDIT_ACTIONS =
             Arrays.asList("criarsecao", "removersecao", "additem", "preco", "desativar", "ativar",
                     "desativados", "removeitem", "reajustar");
@@ -48,17 +51,38 @@ public final class LojaPlus extends JavaPlugin {
     private Market market;
     private MarketMenus menus;
     private OwnerMenus ownerMenus;
+    private BankMenus bankMenus;
     private ServerShop serverShop;
     private ServerShopMenus serverMenus;
     private Bank bank;
     /** true quando o dinheiro usado e o do proprio LojaPlus. Decidido so ao ligar o servidor. */
     private boolean ownMoney;
+    /** false antes de carregar os saldos e depois de desligar. */
+    private boolean moneyReady;
     private final History history = new History(this);
+
+    /**
+     * O Bukkit chama onLoad de todos os plugins antes de ligar o primeiro. Registrar o dinheiro aqui
+     * faz com que ele ja exista quando os outros plugins o procurarem, em qualquer ordem.
+     */
+    @Override
+    public void onLoad() {
+        loadMoney();
+        if (settings.moneyMode().equalsIgnoreCase("proprio")) {
+            useOwnMoney();
+        }
+    }
+
+    private void loadMoney() {
+        saveDefaultConfig();
+        settings = new Settings(getConfig(), getLogger());
+        bank = new Bank(this);
+        bank.load();
+        moneyReady = true;
+    }
 
     @Override
     public void onEnable() {
-        saveDefaultConfig();
-        settings = new Settings(getConfig(), getLogger());
         dailyLimit = new DailyLimit(settings.zone());
         try {
             dailyLimit.load(dataFile());
@@ -75,13 +99,13 @@ public final class LojaPlus extends JavaPlugin {
         menus = new MarketMenus(this, market, forms);
         getServer().getPluginManager().registerEvents(menus, this);
         ownerMenus = new OwnerMenus(this, market, menus);
+        bankMenus = new BankMenus(this, menus);
         serverShop = new ServerShop(this);
         serverShop.load();
         serverMenus = new ServerShopMenus(this, serverShop, menus);
-        bank = new Bank(this);
-        bank.load();
-        if (settings.moneyMode().equalsIgnoreCase("proprio")) {
-            useOwnMoney();
+        if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
+            new Placeholders(this).register();
+            getLogger().info("PlaceholderAPI encontrado: %lojaplus_saldo% e outros ja funcionam.");
         }
         // Depois que todos os plugins ligarem: o de dinheiro pode vir depois do nosso.
         getServer().getScheduler().runTask(this, this::chooseMoney);
@@ -90,20 +114,27 @@ public final class LojaPlus extends JavaPlugin {
 
     private void useOwnMoney() {
         ownMoney = true;
-        if (getServer().getPluginManager().isPluginEnabled("Vault")) {
+        if (getServer().getPluginManager().getPlugin("Vault") != null) { // em onLoad ele ainda nao esta ligado
             VaultProvider.register(this, bank);
         }
         getLogger().info("Usando o dinheiro proprio do LojaPlus.");
     }
 
     private void chooseMoney() {
+        boolean vault = getServer().getPluginManager().isPluginEnabled("Vault");
         if (ownMoney) {
+            if (vault) {
+                VaultProvider.keepFirst(this, bank);
+            }
             return;
         }
         if (market.externalEconomy() != null) {
             getLogger().info("Usando o dinheiro de outro plugin. Para usar o do LojaPlus: dinheiro.modo: proprio");
         } else if (settings.moneyMode().equalsIgnoreCase("auto")) {
             useOwnMoney();
+            if (vault) {
+                getLogger().info("Se algum plugin nao encontrar o dinheiro do LojaPlus: /pdinheiro modo proprio");
+            }
         }
         if (market.economy() == null) {
             getLogger().warning("Nenhuma moeda encontrada, ninguem vai conseguir comprar nem vender."
@@ -113,6 +144,7 @@ public final class LojaPlus extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        moneyReady = false;
         if (menus != null) {
             menus.closeAll();
         }
@@ -133,8 +165,20 @@ public final class LojaPlus extends JavaPlugin {
         return ownerMenus;
     }
 
+    ServerShopMenus serverMenus() {
+        return serverMenus;
+    }
+
+    BankMenus bankMenus() {
+        return bankMenus;
+    }
+
     Bank bank() {
         return bank;
+    }
+
+    boolean moneyReady() {
+        return moneyReady;
     }
 
     boolean ownMoney() {
@@ -180,6 +224,10 @@ public final class LojaPlus extends JavaPlugin {
             economyCommand(sender, args);
             return true;
         }
+        if (name.equals("banco") && args.length > 0) {
+            interestCommand(sender, args);
+            return true;
+        }
         if (name.equals("limitevenda") && args.length > 0) {
             limitAdminCommand(sender, args);
             return true;
@@ -212,6 +260,9 @@ public final class LojaPlus extends JavaPlugin {
                 return true;
             case "limitevenda":
                 showLimits(player);
+                return true;
+            case "banco":
+                bankMenus.open(player);
                 return true;
             case "saldo":
                 return showBalance(player, args);
@@ -269,10 +320,17 @@ public final class LojaPlus extends JavaPlugin {
             return completeEdit(args);
         }
         if (command.getName().equalsIgnoreCase("pimportar")) {
-            return args.length == 1 ? startingWith(args[0], Arrays.asList("padrao", "economyshopgui")) : new ArrayList<>();
+            return args.length == 1 ? startingWith(args[0], Arrays.asList("padrao", "economyshopgui", "dinheiro")) : new ArrayList<>();
         }
         if (command.getName().equalsIgnoreCase("pdinheiro") && args.length == 1) {
             return startingWith(args[0], MONEY_ACTIONS);
+        }
+        if (command.getName().equalsIgnoreCase("pdinheiro") && args.length == 2 && args[0].equalsIgnoreCase("modo")) {
+            return startingWith(args[1], MONEY_MODES);
+        }
+        if (command.getName().equalsIgnoreCase("pbanco")) {
+            return args.length == 1 && sender.hasPermission("lojaplus.admin")
+                    ? startingWith(args[0], Arrays.asList("rendimento")) : new ArrayList<>();
         }
         if (command.getName().equalsIgnoreCase("peconomia")) {
             return args.length == 1 ? startingWith(args[0], Arrays.asList("dar", "aumentar", "diminuir"))
@@ -445,6 +503,10 @@ public final class LojaPlus extends JavaPlugin {
             sender.sendMessage(confirmed ? serverShop.resetToDefault() : settings.message("importar-padrao-previa"));
             return true;
         }
+        if (args.length > 0 && args[0].equalsIgnoreCase("dinheiro") && (args.length == 1 || confirmed)) {
+            importMoney(sender, confirmed);
+            return true;
+        }
         if (args.length == 0 || !args[0].equalsIgnoreCase("economyshopgui") || (args.length > 1 && !confirmed)) {
             return false;
         }
@@ -506,32 +568,93 @@ public final class LojaPlus extends JavaPlugin {
             player.sendMessage(settings.message("dinheiro-de-outro-plugin"));
             return true;
         }
-        double amount = Market.parsePrice(args[1], bank.isDecimal());
         OfflinePlayer target = findPlayer(args[0]);
-        if (amount <= 0.0) {
-            player.sendMessage(settings.message("valor-invalido"));
-        } else if (target == null) {
-            player.sendMessage(settings.message("admin-jogador-desconhecido"));
-        } else if (target.getUniqueId().equals(player.getUniqueId())) {
-            player.sendMessage(settings.message("pagar-a-si"));
-        } else if (bank.balance(player) < amount) {
-            player.sendMessage(settings.message("sem-saldo", "%total%", bank.format(amount)));
-        } else {
-            try {
-                bank.transfer(player, target, amount);
-            } catch (RuntimeException e) {
-                getLogger().log(Level.SEVERE, "Falha no pagamento de " + player.getName(), e);
-                player.sendMessage(settings.message("erro-interno"));
-                return true;
-            }
-            history.record(player.getName() + " pagou " + amount + " para " + args[0]);
-            player.sendMessage(settings.message("pagou", "%jogador%", args[0], "%valor%", bank.format(amount)));
-            Player online = Bukkit.getPlayer(target.getUniqueId());
-            if (online != null) {
-                online.sendMessage(settings.message("recebeu", "%jogador%", player.getName(), "%valor%", bank.format(amount)));
-            }
-        }
+        player.sendMessage(target == null ? settings.message("admin-jogador-desconhecido")
+                : pay(player, target, args[0], Market.parsePrice(args[1], bank.isDecimal())));
         return true;
+    }
+
+    /** Transfere, avisa quem recebeu e devolve a mensagem para quem pagou. */
+    String pay(Player player, OfflinePlayer target, String targetName, double amount) {
+        if (amount <= 0.0) {
+            return settings.message("valor-invalido");
+        }
+        if (target.getUniqueId().equals(player.getUniqueId())) {
+            return settings.message("pagar-a-si");
+        }
+        if (bank.balance(player) < amount) {
+            return settings.message("sem-saldo", "%total%", bank.format(amount));
+        }
+        try {
+            bank.transfer(player, target, amount, settings.message("extrato-enviou", "%jogador%", targetName),
+                    settings.message("extrato-recebeu", "%jogador%", player.getName()));
+        } catch (RuntimeException e) {
+            getLogger().log(Level.SEVERE, "Falha no pagamento de " + player.getName(), e);
+            return settings.message("erro-interno");
+        }
+        history.record(player.getName() + " pagou " + amount + " para " + targetName);
+        Player online = Bukkit.getPlayer(target.getUniqueId());
+        if (online != null) {
+            online.sendMessage(settings.message("recebeu", "%jogador%", player.getName(), "%valor%", bank.format(amount)));
+        }
+        return settings.message("pagou", "%jogador%", targetName, "%valor%", bank.format(amount));
+    }
+
+    /** Guarda na poupanca ou retira dela, e devolve a mensagem para o jogador. */
+    String moveSavings(Player player, double amount, boolean saving) {
+        creditInterest(player); // o que ja rendeu nao se perde ao retirar tudo
+        double available = saving ? bank.balance(player) : bank.saved(player);
+        if (amount <= 0.0) {
+            return settings.message("valor-invalido");
+        }
+        if (available < amount) {
+            return settings.message("banco-so-tem", "%valor%", bank.format(available));
+        }
+        try {
+            bank.moveSavings(player, amount, saving, LocalDate.now(settings.zone()),
+                    settings.message(saving ? "extrato-guardou" : "extrato-retirou"));
+        } catch (RuntimeException e) {
+            getLogger().log(Level.SEVERE, "Falha na poupanca de " + player.getName(), e);
+            return settings.message("erro-interno");
+        }
+        history.record(player.getName() + (saving ? " guardou " : " retirou ") + amount + " na poupanca");
+        return settings.message(saving ? "banco-guardou" : "banco-retirou", "%valor%", bank.format(amount));
+    }
+
+    /** Paga o rendimento dos dias que passaram. Chamado ao entrar no servidor e ao usar o banco. */
+    void creditInterest(Player player) {
+        try {
+            double earned = bank.creditInterest(player, LocalDate.now(settings.zone()), settings.interestPercent(),
+                    settings.interestMaximum(), settings.message("extrato-rendeu"));
+            if (earned > 0.0) {
+                history.record(player.getName() + " recebeu rendimento de " + earned);
+                menus.tell(player, settings.message("banco-rendeu", "%valor%", bank.format(earned)));
+            }
+        } catch (RuntimeException e) {
+            getLogger().log(Level.SEVERE, "Falha no rendimento de " + player.getName(), e);
+        }
+    }
+
+    /** /pbanco rendimento <porcentagem> [maximo por dia]. So para a equipe; funciona no console. */
+    private void interestCommand(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("lojaplus.admin")) {
+            sender.sendMessage(settings.message("sem-permissao"));
+            return;
+        }
+        double percent = args.length < 2 ? -1.0 : Market.parsePrice(args[1].replace("%", ""), true);
+        double maximum = args.length < 3 ? settings.interestMaximum() : Market.parsePrice(args[2], true);
+        if (!args[0].equalsIgnoreCase("rendimento") || args.length > 3 || percent < 0.0 || percent > 100.0 || maximum < 0.0) {
+            sender.sendMessage(settings.message("banco-ajuda"));
+            return;
+        }
+        if (saveSetting(sender, config -> {
+            config.set("banco.rendimento-diario", percent);
+            config.set("banco.rendimento-maximo", maximum);
+        })) {
+            getLogger().info(sender.getName() + " usou /pbanco " + String.join(" ", args));
+            sender.sendMessage(settings.message("banco-rendimento-mudou", "%porcentagem%", String.valueOf(percent),
+                    "%maximo%", bank.format(maximum)));
+        }
     }
 
     private void showRichest(CommandSender sender) {
@@ -543,7 +666,7 @@ public final class LojaPlus extends JavaPlugin {
         int position = 1;
         for (Bank.Account account : bank.richest(10)) {
             sender.sendMessage(settings.message("top-linha", "%posicao%", String.valueOf(position++),
-                    "%jogador%", account.name, "%valor%", bank.format(account.cents / 100.0)));
+                    "%jogador%", account.name, "%valor%", bank.format(account.total() / 100.0)));
         }
     }
 
@@ -553,22 +676,101 @@ public final class LojaPlus extends JavaPlugin {
      */
     private boolean moneyAdminCommand(CommandSender sender, String[] args) {
         String action = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
-        if (!ownMoney) {
+        if (action.equals("modo") && args.length == 2) {
+            changeMoneyMode(sender, args[1].toLowerCase(Locale.ROOT));
+        } else if (action.equals("ver") && args.length == 1) {
+            if (ownMoney) {
+                showMoneySettings(sender);
+            }
+            showIntegration(sender);
+        } else if (!ownMoney) {
             sender.sendMessage(settings.message("dinheiro-de-outro-plugin"));
+            sender.sendMessage(settings.message("dinheiro-ajuda-modo"));
         } else if (action.equals("nome") && args.length == 3) {
             renameCurrency(sender, args[1].replace('_', ' '), args[2].replace('_', ' '));
         } else if (action.equals("inicial") && args.length == 2) {
             changeStartingBalance(sender, args[1]);
         } else if (action.equals("formato") && args.length >= 2) {
             changeCurrencyFormat(sender, String.join(" ", Arrays.copyOfRange(args, 1, args.length)));
-        } else if (action.equals("ver") && args.length == 1) {
-            showMoneySettings(sender);
         } else if ((action.equals("dar") || action.equals("tirar") || action.equals("definir")) && args.length == 3) {
             changeBalance(sender, action, args);
         } else {
             sender.sendMessage(settings.message("dinheiro-ajuda"));
+            sender.sendMessage(settings.message("dinheiro-ajuda-modo"));
         }
         return true;
+    }
+
+    private void changeMoneyMode(CommandSender sender, String mode) {
+        if (!MONEY_MODES.contains(mode)) {
+            sender.sendMessage(settings.message("dinheiro-ajuda-modo"));
+        } else if (saveSetting(sender, config -> config.set("dinheiro.modo", mode))) {
+            getLogger().info(sender.getName() + " mudou dinheiro.modo para " + mode);
+            sender.sendMessage(settings.message("dinheiro-modo-mudou", "%modo%", mode));
+        }
+    }
+
+    private void showIntegration(CommandSender sender) {
+        boolean vault = getServer().getPluginManager().isPluginEnabled("Vault");
+        VaultCurrency other = vault ? VaultCurrency.other(this) : null;
+        String none = settings.message("integracao-nenhum");
+        sender.sendMessage(settings.message("integracao", "%modo%", settings.moneyMode(),
+                "%uso%", ownMoney ? "LojaPlus" : other == null ? none : other.pluginName(),
+                "%outro%", other == null ? none : other.pluginName(),
+                "%vault%", settings.message(vault ? "integracao-ligado" : "integracao-falta"),
+                "%papi%", settings.message(getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")
+                        ? "integracao-ligado" : "integracao-falta")));
+    }
+
+    /** /pimportar dinheiro: traz os saldos do outro plugin de dinheiro. Sem "confirmar", so mostra a previa. */
+    private void importMoney(CommandSender sender, boolean confirmed) {
+        if (!ownMoney) {
+            sender.sendMessage(settings.message("importar-dinheiro-modo"));
+            return;
+        }
+        VaultCurrency other = getServer().getPluginManager().isPluginEnabled("Vault") ? VaultCurrency.other(this) : null;
+        if (other == null) {
+            sender.sendMessage(settings.message("importar-dinheiro-nenhum"));
+            return;
+        }
+        Map<OfflinePlayer, Double> balances = other.allBalances(getLogger());
+        balances.replaceAll((player, balance) -> bank.acceptable(balance));
+        if (balances.isEmpty()) {
+            sender.sendMessage(settings.message("importar-dinheiro-vazio", "%plugin%", other.pluginName()));
+            return;
+        }
+        String count = String.valueOf(balances.size());
+        if (!confirmed) {
+            double total = balances.values().stream().mapToDouble(Double::doubleValue).sum();
+            sender.sendMessage(settings.message("importar-dinheiro-previa", "%contas%", count,
+                    "%plugin%", other.pluginName(), "%total%", bank.format(total)));
+            return;
+        }
+        String backup = backupBalances(sender);
+        if (backup == null) {
+            return;
+        }
+        int failed = bank.replaceBalances(balances, settings.message("extrato-importado", "%plugin%", other.pluginName()));
+        String log = sender.getName() + " trouxe " + count + " saldos de " + other.pluginName();
+        getLogger().info(log);
+        history.record(log);
+        sender.sendMessage(settings.message("importar-dinheiro-feito", "%contas%", String.valueOf(balances.size() - failed),
+                "%plugin%", other.pluginName(), "%backup%", backup));
+        if (failed > 0) {
+            sender.sendMessage(settings.message("economia-falhas", "%quantidade%", String.valueOf(failed)));
+        }
+    }
+
+    /** Nome da copia, ou null se nao deu para copiar; nesse caso o aviso ja foi enviado. */
+    private String backupBalances(CommandSender sender) {
+        try {
+            return bank.backup("saldos-" + LocalDateTime.now(settings.zone())
+                    .format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss")));
+        } catch (IOException e) {
+            getLogger().log(Level.SEVERE, "Falha ao copiar os saldos; nada foi mudado.", e);
+            sender.sendMessage(settings.message("erro-interno"));
+            return null;
+        }
     }
 
     /** /peconomia: muda o dinheiro de todos os jogadores de uma vez. Sem "confirmar", so mostra a previa. */
@@ -591,23 +793,19 @@ public final class LojaPlus extends JavaPlugin {
             sender.sendMessage(settings.message("economia-ajuda"));
             return;
         }
+        boolean withSavings = !args[0].equalsIgnoreCase("dar"); // porcentagem vale para a poupanca tambem
         String before = bank.format(bank.totalMoney());
         if (!confirmed) {
             sender.sendMessage(settings.message("economia-previa", "%contas%", String.valueOf(bank.accountCount()),
-                    "%antes%", before, "%depois%", bank.format(bank.totalAfter(change)),
+                    "%antes%", before, "%depois%", bank.format(bank.totalAfter(change, withSavings)),
                     "%comando%", "/peconomia " + args[0] + " " + args[1] + " confirmar"));
             return;
         }
-        String backup;
-        try {
-            backup = bank.backup("saldos-" + LocalDateTime.now(settings.zone())
-                    .format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss")));
-        } catch (IOException e) {
-            getLogger().log(Level.SEVERE, "Falha ao copiar os saldos; nada foi mudado.", e);
-            sender.sendMessage(settings.message("erro-interno"));
+        String backup = backupBalances(sender);
+        if (backup == null) {
             return;
         }
-        int failed = bank.changeAll(change);
+        int failed = bank.changeAll(change, withSavings, settings.message("extrato-economia"));
         String log = sender.getName() + " usou /peconomia " + String.join(" ", args);
         getLogger().info(log);
         history.record(log);
@@ -758,11 +956,11 @@ public final class LojaPlus extends JavaPlugin {
         }
         try {
             if (action.equals("dar")) {
-                bank.deposit(target, amount);
+                bank.deposit(target, amount, settings.message("extrato-equipe"));
             } else if (action.equals("tirar")) {
-                bank.withdraw(target, amount);
+                bank.withdraw(target, amount, settings.message("extrato-equipe"));
             } else {
-                bank.set(target, amount);
+                bank.set(target, amount, settings.message("extrato-equipe"));
             }
         } catch (RuntimeException e) {
             getLogger().log(Level.SEVERE, "Falha em /pdinheiro", e);

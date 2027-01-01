@@ -3,6 +3,7 @@ package br.lojaplus;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
+import java.util.logging.Level;
 import net.milkbowl.vault.economy.Economy;
 import net.milkbowl.vault.economy.EconomyResponse;
 import org.bukkit.Bukkit;
@@ -26,6 +27,21 @@ final class VaultProvider implements Economy {
         Bukkit.getServicesManager().register(Economy.class, new VaultProvider(plugin, bank), plugin, ServicePriority.Highest);
     }
 
+    /**
+     * Com o modo "proprio", o dinheiro do LojaPlus vale para todos. Se outro plugin se registrou
+     * com a mesma prioridade, ele passou na frente: voltamos para o primeiro lugar.
+     */
+    static void keepFirst(LojaPlus plugin, Bank bank) {
+        Economy current = Bukkit.getServicesManager().load(Economy.class);
+        if (current instanceof VaultProvider) {
+            return;
+        }
+        Bukkit.getServicesManager().unregisterAll(plugin);
+        register(plugin, bank);
+        plugin.getLogger().warning("O dinheiro de " + (current == null ? "?" : current.getName())
+                + " tinha passado na frente do LojaPlus no Vault. Corrigido, mas desligue o dinheiro dele se puder.");
+    }
+
     /** null se o jogador nunca teve conta. Nao consulta a internet. */
     private OfflinePlayer find(String name) {
         OfflinePlayer online = name == null ? null : Bukkit.getPlayerExact(name);
@@ -45,6 +61,21 @@ final class VaultProvider implements Economy {
         return exists(player);
     }
 
+    /** Jogador so ganha conta ao entrar no servidor; cidades e faccoes de outros plugins, quando pedirem. */
+    private boolean create(String name) {
+        OfflinePlayer player = find(name);
+        if (player != null || name == null || Bank.isPlayerName(name)) {
+            return create(player);
+        }
+        try {
+            bank.createForPlugin(name);
+            return true;
+        } catch (RuntimeException e) {
+            plugin.getLogger().log(Level.SEVERE, "Falha ao abrir a conta " + name, e);
+            return false;
+        }
+    }
+
     private double balance(OfflinePlayer player) {
         return player == null ? 0.0 : bank.balance(player);
     }
@@ -55,9 +86,9 @@ final class VaultProvider implements Economy {
         }
         try {
             if (withdraw) {
-                bank.withdraw(player, amount);
+                bank.withdraw(player, amount, plugin.settings().message("extrato-outro-plugin"));
             } else {
-                bank.deposit(player, amount);
+                bank.deposit(player, amount, plugin.settings().message("extrato-outro-plugin"));
             }
             return new EconomyResponse(amount, bank.balance(player), EconomyResponse.ResponseType.SUCCESS, null);
         } catch (RuntimeException e) {
@@ -67,7 +98,7 @@ final class VaultProvider implements Economy {
 
     @Override
     public boolean isEnabled() {
-        return plugin.isEnabled();
+        return plugin.moneyReady();
     }
 
     @Override
@@ -273,7 +304,7 @@ final class VaultProvider implements Economy {
     @Override
     @Deprecated
     public boolean createPlayerAccount(String playerName) {
-        return create(find(playerName));
+        return create(playerName);
     }
 
     @Override
@@ -284,7 +315,7 @@ final class VaultProvider implements Economy {
     @Override
     @Deprecated
     public boolean createPlayerAccount(String playerName, String worldName) {
-        return create(find(playerName));
+        return create(playerName);
     }
 
     @Override

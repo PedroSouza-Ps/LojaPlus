@@ -310,7 +310,8 @@ final class ServerShop {
             return message("sem-saldo", "%total%", economy.format(total));
         }
         try {
-            economy.withdraw(player, total);
+            economy.withdraw(player, total, message("extrato-comprou", "%quantidade%", String.valueOf(amount),
+                    "%item%", Items.nameOf(product.item)));
         } catch (RuntimeException e) {
             plugin.getLogger().log(Level.SEVERE, "Falha ao cobrar " + player.getName(), e);
             return message("erro-interno");
@@ -391,13 +392,14 @@ final class ServerShop {
         if (refused != null) {
             return refused;
         }
+        String sold = lines.size() == 1 ? Items.nameOf(lines.get(0).product.item) : message("itens-variados");
         int amount = 0;
         for (SaleLine line : lines) {
             Items.take(player, line.product.item, line.amount);
             amount += line.amount;
         }
         try {
-            economy.deposit(player, total);
+            economy.deposit(player, total, message("extrato-vendeu", "%quantidade%", String.valueOf(amount), "%item%", sold));
         } catch (RuntimeException e) {
             plugin.getLogger().log(Level.SEVERE, "Falha ao pagar " + player.getName() + "; itens devolvidos.", e);
             for (SaleLine line : lines) {
@@ -411,7 +413,7 @@ final class ServerShop {
                     + " ao servidor (venda total: " + total + ")");
         }
         return message("servidor-vendeu", "%quantidade%", String.valueOf(amount), "%total%", economy.format(total),
-                "%item%", lines.size() == 1 ? Items.nameOf(lines.get(0).product.item) : message("itens-variados"));
+                "%item%", sold);
     }
 
     // ---------------------------------------------------------------- edicao pela equipe

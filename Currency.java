@@ -13,9 +13,10 @@ interface Currency {
 
     double balance(OfflinePlayer player);
 
-    void withdraw(OfflinePlayer player, double amount);
+    /** reason aparece no extrato do jogador, quando a moeda tem um. */
+    void withdraw(OfflinePlayer player, double amount, String reason);
 
-    void deposit(OfflinePlayer player, double amount);
+    void deposit(OfflinePlayer player, double amount, String reason);
 
     String format(double amount);
 

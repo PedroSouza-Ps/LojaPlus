@@ -124,14 +124,23 @@ final class MarketMenus implements Listener {
 
     // ---------------------------------------------------------------- telas
 
+    /** Linha de cima: as tres areas. Linha de baixo: um atalho de cada uma. */
     void openHome(Player player) {
-        Menu menu = new Menu(27, text("titulo-inicio"));
-        frame(menu, 3, plugin.settings().menuBorder());
-        ItemStack balance = balanceIcon(player);
-        if (balance != null) {
-            menu.put(13, balance, null);
+        Menu menu = new Menu(54, text("titulo-inicio"));
+        frame(menu, 6, plugin.settings().menuBorder());
+        if (plugin.ownMoney() && player.hasPermission("lojaplus.dinheiro")) {
+            Bank bank = plugin.bank();
+            String balance = text("saldo", "%valor%", bank.format(bank.balance(player)));
+            menu.put(13, describe(head(player.getUniqueId(), text("inicio-perfil")), balance,
+                    text("banco-guardado", "%valor%", bank.format(bank.saved(player)))), null);
+            menu.put(22, describe(button(Material.GOLD_BLOCK, text("banco-abrir")), balance, text("banco-abrir-descricao")),
+                    () -> plugin.bankMenus().open(player));
+            menu.put(31, describe(button(Material.PAPER, text("banco-transferir")), text("banco-transferir-descricao")),
+                    () -> plugin.bankMenus().openPlayers(player, 0));
+        } else if (balanceIcon(player) != null) {
+            menu.put(22, balanceIcon(player), null);
         }
-        menu.put(11, describe(button(Material.DIRT, text("menu-servidor-nome")), text("menu-servidor-descricao")), () -> {
+        menu.put(20, describe(button(Material.DIRT, text("menu-servidor-nome")), text("menu-servidor-descricao")), () -> {
             if (plugin.usesOwnServerShop()) {
                 plugin.openServerShop(player);
                 return;
@@ -140,10 +149,14 @@ final class MarketMenus implements Listener {
             // Pequena espera: no Bedrock, um formulario enviado com outro menu ainda aberto pode nao aparecer.
             Bukkit.getScheduler().runTaskLater(plugin, () -> plugin.openServerShop(player), 4L);
         });
-        menu.put(15, describe(button(Material.STONE, text("menu-jogadores-nome")),
+        if (plugin.usesOwnServerShop() && player.hasPermission("lojaplus.vender")) {
+            menu.put(29, describe(button(Material.EMERALD, text("inicio-vender")), text("menu-vender-descricao")),
+                    () -> plugin.serverMenus().openSell(player, 0));
+        }
+        menu.put(24, describe(button(Material.STONE, text("menu-jogadores-nome")),
                 text("menu-jogadores-descricao", "%quantidade%", String.valueOf(market.openShops().size()))),
                 () -> openList(player, 0));
-        putOwnShop(player, menu, 22);
+        putOwnShop(player, menu, 33);
         show(player, menu);
     }
 
@@ -157,15 +170,9 @@ final class MarketMenus implements Listener {
     void openList(Player player, int page) {
         List<PlayerShop> shops = market.openShops();
         Menu menu = page(player, shops, page, text("titulo-lojas"), plugin.settings().menuBorder(), true, this::openList, (shop, current) -> {
-            ItemStack head = new ItemStack(Material.PLAYER_HEAD);
-            ItemMeta meta = head.getItemMeta();
-            if (meta instanceof SkullMeta) {
-                ((SkullMeta) meta).setOwningPlayer(Bukkit.getOfflinePlayer(shop.owner));
-            }
             long offers = shop.offers.values().stream().filter(offer -> offer.stock > 0).count();
-            meta.setDisplayName(text("menu-loja-nome", "%jogador%", shop.ownerName));
-            meta.setLore(Arrays.asList(text("menu-loja-itens", "%quantidade%", String.valueOf(offers))));
-            head.setItemMeta(meta);
+            ItemStack head = describe(head(shop.owner, text("menu-loja-nome", "%jogador%", shop.ownerName)),
+                    text("menu-loja-itens", "%quantidade%", String.valueOf(offers)));
             return new Icon(head, () -> openShop(player, shop.owner, 0));
         });
         if (shops.isEmpty()) {
@@ -352,6 +359,17 @@ final class MarketMenus implements Listener {
 
     static ItemStack button(Material material, String name) {
         return rename(new ItemStack(material), name);
+    }
+
+    static ItemStack head(UUID owner, String name) {
+        ItemStack head = new ItemStack(Material.PLAYER_HEAD);
+        ItemMeta meta = head.getItemMeta();
+        if (meta instanceof SkullMeta) {
+            ((SkullMeta) meta).setOwningPlayer(Bukkit.getOfflinePlayer(owner));
+        }
+        meta.setDisplayName(name);
+        head.setItemMeta(meta);
+        return head;
     }
 
     Menu menu(int size, String title) {
@@ -564,6 +582,7 @@ final class MarketMenus implements Listener {
     public void onJoin(PlayerJoinEvent event) {
         if (plugin.ownMoney()) {
             plugin.bank().onJoin(event.getPlayer());
+            plugin.creditInterest(event.getPlayer());
         }
         market.onJoin(event.getPlayer());
     }

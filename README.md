@@ -5,6 +5,7 @@ Loja do servidor, lojas dos jogadores e dinheiro próprio para Minecraft, em men
 - **Loja do servidor:** mais de 700 itens em 15 categorias, com preços editáveis dentro do jogo.
 - **Lojas dos jogadores:** cada um cria a sua, define os preços e vende mesmo offline.
 - **Dinheiro próprio:** moeda com o nome que você escolher. Também pode usar o dinheiro de outro plugin, pelo Vault.
+- **Banco:** transferências, extrato e poupança com rendimento diário, tudo em um menu.
 - **Java e Bedrock:** menus de baú no Java e formulários nativos no Bedrock.
 - **Para a equipe:** limite diário de vendas, avisos, histórico, bloqueio de jogadores e vantagens para VIP.
 
@@ -16,6 +17,7 @@ Loja do servidor, lojas dos jogadores e dinheiro próprio para Minecraft, em men
 | Minecraft | Feito para 1.16.4 ou mais novo |
 | Obrigatório | Nenhum outro plugin |
 | Opcional | [Vault](https://github.com/MilkBowl/Vault), para dividir o dinheiro com outros plugins |
+| Opcional | [PlaceholderAPI](https://github.com/PlaceholderAPI/PlaceholderAPI), para mostrar o saldo em placar, tab e chat |
 | Opcional | [Geyser e Floodgate](https://geysermc.org), para os formulários do Bedrock |
 
 ## Instalação
@@ -25,6 +27,20 @@ Loja do servidor, lojas dos jogadores e dinheiro próprio para Minecraft, em men
 3. No jogo, digite `/ploja`.
 
 Os dados ficam em `plugins/LojaPlus`. Faça backup das pastas `mercado` (lojas dos jogadores) e `saldos` (dinheiro).
+
+## Dinheiro em outros plugins
+
+Com o Vault instalado, `/pdinheiro modo` escolhe qual dinheiro o servidor usa. Reinicie depois de mudar.
+
+| Modo | O que acontece |
+|---|---|
+| `proprio` | Todos os plugins que usam Vault passam a usar o dinheiro do LojaPlus |
+| `auto` | Usa o dinheiro de outro plugin, se houver; senão, o do LojaPlus |
+| `vault` | Usa só o dinheiro de outro plugin |
+
+Para trazer os saldos de outro plugin: `/pimportar dinheiro`, com o LojaPlus no modo `proprio` e o outro plugin ainda ligado.
+
+Com o PlaceholderAPI: `%lojaplus_saldo%`, `%lojaplus_poupanca%` e `%lojaplus_total%`. Com `_numero` no fim, sai só o número.
 
 ## Comandos
 
@@ -49,6 +65,7 @@ Todos funcionam juntos (`/ploja`) ou separados (`/p loja`). `<>` é obrigatório
 | `/pvender [tudo \| mao \| item] [quantidade]` | Vende ao servidor |
 | `/pvalorinv` | Mostra quanto vale o inventário |
 | `/plimitevenda` | Mostra o limite de venda do dia |
+| `/pbanco` | Abre o banco: transferir, poupança, extrato e mais ricos |
 | `/psaldo [jogador]` | Mostra o dinheiro |
 | `/ppagar <jogador> <valor>` | Envia dinheiro |
 | `/ptop` | Mostra os mais ricos |
@@ -61,7 +78,10 @@ Todos funcionam juntos (`/ploja`) ou separados (`/p loja`). `<>` é obrigatório
 | `/pdinheiro nome <singular> <plural>` | Muda o nome da moeda |
 | `/pdinheiro inicial <valor>` | Muda o saldo de quem entra pela primeira vez |
 | `/pdinheiro formato <texto>` | Muda como o valor aparece, como `$%valor%` |
-| `/pdinheiro ver` | Mostra a configuração da moeda |
+| `/pdinheiro ver` | Mostra a moeda e a ligação com outros plugins |
+| `/pdinheiro modo <auto \| proprio \| vault>` | Escolhe o dinheiro do servidor |
+| `/pimportar dinheiro [confirmar]` | Traz os saldos de outro plugin |
+| `/pbanco rendimento <porcentagem> [máximo]` | Muda quanto a poupança rende por dia. Com 0, não rende |
 | `/peconomia` | Mostra o dinheiro total e a média |
 | `/peconomia <dar \| aumentar \| diminuir> <valor> [confirmar]` | Muda o saldo de todos |
 | `/plimitevenda <ativar \| desativar>` | Liga ou desliga o limite diário |
@@ -91,7 +111,7 @@ Todos funcionam juntos (`/ploja`) ou separados (`/p loja`). `<>` é obrigatório
 | `lojaplus.vender` | `/pvender` | todos |
 | `lojaplus.valorinv` | `/pvalorinv` | todos |
 | `lojaplus.limitevenda` | `/plimitevenda` | todos |
-| `lojaplus.dinheiro` | `/psaldo`, `/ppagar`, `/ptop` | todos |
+| `lojaplus.dinheiro` | `/pbanco`, `/psaldo`, `/ppagar`, `/ptop` | todos |
 | `lojaplus.admin` | Comandos de administrador | OP |
 | `lojaplus.alertas` | Avisos de venda alta | OP |
 | `lojaplus.desconto.<grupo>` | Desconto na loja do servidor | ninguém |
@@ -118,8 +138,10 @@ O `.jar` sai em `target/`. No GitHub, a aba **Actions** compila a cada envio e g
 | `Market`, `PlayerShop` | Regras e dados das lojas dos jogadores |
 | `MarketMenus`, `OwnerMenus` | Menus das lojas dos jogadores |
 | `ServerShop`, `ServerShopMenus` | Loja do servidor |
-| `Bank` | Dinheiro próprio |
+| `Bank`, `BankMenus` | Dinheiro próprio, poupança, extrato e menu do banco |
+| `AmountMenu` | Tela para escolher um valor |
 | `Currency`, `VaultCurrency`, `VaultProvider` | Ligação com o Vault |
+| `Placeholders` | Textos do PlaceholderAPI |
 | `FormSender`, `BedrockForms` | Formulários do Bedrock |
 | `DailyLimit`, `History`, `Items` | Limite diário, histórico e manuseio de itens |
 | `ShopImporter` | Conversão dos arquivos do EconomyShopGUI |

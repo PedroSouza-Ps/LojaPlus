@@ -193,74 +193,17 @@ final class OwnerMenus {
 
     // ---------------------------------------------------------------- escolher preco
 
-    /** O preco muda na mesma tela, sem reabrir, para o cursor nao sair do lugar. */
     private void openPrice(Player player, ItemStack item, double start, Runnable back, DoubleConsumer confirm) {
         Currency economy = market.economy();
         if (economy == null) {
             menus.tell(player, text("sem-moeda"));
             return;
         }
-        if (menus.usesForms(player)) {
-            typePrice(player, item, allowed(start, economy), economy, back, confirm);
-            return;
-        }
-        MarketMenus.Menu menu = menus.menu(45, text("titulo-preco"));
-        MarketMenus.frame(menu, 5, border());
-        double[] price = {allowed(start, economy)};
-        Runnable refresh = () -> menu.put(13, MarketMenus.describe(item,
-                text("menu-preco", "%preco%", economy.format(price[0]))), null);
-        refresh.run();
-        int[] slots = {19, 20, 21, 23, 24, 25, 28, 34};
-        double[] steps = {-100, -10, -1, 1, 10, 100, -1000, 1000};
-        for (int i = 0; i < slots.length; i++) {
-            double step = steps[i];
-            String label = text(step > 0 ? "preco-mais" : "preco-menos", "%valor%", economy.format(Math.abs(step)));
-            menu.put(slots[i], MarketMenus.button(step > 0 ? Material.LIME_DYE : Material.RED_DYE, label), () -> {
-                // partindo do minimo (0,01), +10 vira 10, e nao 10,01
-                boolean fromMinimum = step > 0 && price[0] < 1.0 && price[0] == allowed(0.0, economy);
-                price[0] = allowed((fromMinimum ? 0.0 : price[0]) + step, economy);
-                refresh.run();
-            });
-        }
-        menu.put(30, MarketMenus.button(Material.ORANGE_DYE, text("preco-dividir")), () -> {
-            price[0] = allowed(price[0] / 10.0, economy);
-            refresh.run();
-        });
-        menu.put(32, MarketMenus.button(Material.LIGHT_BLUE_DYE, text("preco-multiplicar")), () -> {
-            price[0] = allowed(price[0] * 10.0, economy);
-            refresh.run();
-        });
-        menu.put(39, menus.backButton(), back);
-        menu.put(41, MarketMenus.button(Material.EMERALD_BLOCK, text("preco-confirmar")), () -> confirm.accept(price[0]));
-        menus.show(player, menu);
-    }
-
-    /** No Bedrock o jogador digita o preco, em vez de somar com botoes. */
-    private void typePrice(Player player, ItemStack item, double start, Currency economy, Runnable back,
-                           DoubleConsumer confirm) {
-        String initial = start == Math.floor(start) ? String.valueOf((long) start) : String.valueOf(start);
-        menus.askText(player, text("titulo-preco"), text("preco-digite", "%item%", Items.titleOf(item)), initial, typed -> {
-            double price = Market.parsePrice(typed.trim(), economy.isDecimal());
-            if (price < 0.0) {
-                menus.tell(player, text("valor-invalido"));
-                typePrice(player, item, start, economy, back, confirm);
-            } else {
-                confirm.accept(price); // o Market confere o minimo e o maximo
-            }
-        }, back);
-    }
-
-    /** Arredonda e mantem entre o minimo e o maximo do config.yml. */
-    private double allowed(double price, Currency economy) {
-        double minimum = plugin.settings().minPrice();
-        double maximum = plugin.settings().maxPrice();
-        double rounded = Market.cents(price);
-        if (!economy.isDecimal()) {
-            minimum = Math.ceil(minimum);
-            maximum = Math.floor(maximum);
-            rounded = Math.floor(rounded);
-        }
-        return Math.max(minimum, Math.min(maximum, rounded));
+        new AmountMenu(plugin, menus, player, economy)
+                .texts(text("titulo-preco"), text("preco-digite", "%item%", Items.titleOf(item)))
+                .icon(item, price -> text("menu-preco", "%preco%", economy.format(price)))
+                .range(start, plugin.settings().minPrice(), plugin.settings().maxPrice())
+                .open(back, confirm);
     }
 
     // ---------------------------------------------------------------- montagem

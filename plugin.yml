@@ -1,9 +1,9 @@
 name: LojaPlus
-version: '4.1.0'
+version: '4.4.0'
 main: br.lojaplus.LojaPlus
 api-version: '1.13'
 description: Loja do servidor, lojas dos jogadores e dinheiro próprio, para Java e Bedrock
-softdepend: [Vault, Essentials, floodgate]
+softdepend: [Vault, Essentials, floodgate, PlaceholderAPI]
 commands:
   p:
     description: Mostra os comandos do plugin
@@ -52,6 +52,10 @@ commands:
     description: Pega os itens que a equipe tirou da sua loja
     usage: /<command>
     permission: lojaplus.mercado.recolher
+  pbanco:
+    description: Abre o banco
+    usage: /<command>
+    permission: lojaplus.dinheiro
   psaldo:
     description: Mostra o seu dinheiro ou o de outro jogador
     usage: /<command> [jogador]
@@ -81,8 +85,8 @@ commands:
     usage: /<command> <criarsecao | removersecao | additem | preco | desativar | ativar | desativados | removeitem | reajustar> ...
     permission: lojaplus.admin
   pimportar:
-    description: Carrega o catálogo padrão ou o do EconomyShopGUI
-    usage: /<command> <padrao | economyshopgui> [confirmar]
+    description: Carrega um catálogo ou traz os saldos de outro plugin
+    usage: /<command> <padrao | economyshopgui | dinheiro> [confirmar]
     permission: lojaplus.admin
   padmin:
     description: Cuida das lojas dos jogadores

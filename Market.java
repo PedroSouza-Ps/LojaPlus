@@ -458,7 +458,8 @@ final class Market {
             return message("erro-interno");
         }
         try {
-            economy.withdraw(buyer, total);
+            economy.withdraw(buyer, total, message("extrato-comprou-de", "%quantidade%", String.valueOf(amount),
+                    "%item%", Items.nameOf(offer.item), "%jogador%", shop.ownerName));
         } catch (RuntimeException e) {
             plugin.getLogger().log(Level.SEVERE, "Falha ao cobrar " + buyer.getName(), e);
             offer.stock += amount;
@@ -468,7 +469,8 @@ final class Market {
         Items.give(buyer, offer.item, amount);
 
         double earned = afterTax(total, economy.isDecimal());
-        paySeller(shop, economy, earned);
+        paySeller(shop, economy, earned, message("extrato-vendeu-para", "%quantidade%", String.valueOf(amount),
+                "%item%", Items.nameOf(offer.item), "%jogador%", buyer.getName()));
         Player seller = Bukkit.getPlayer(owner);
         if (seller != null) {
             seller.sendMessage(message("venda-feita", "%jogador%", buyer.getName(),
@@ -484,12 +486,12 @@ final class Market {
     /**
      * O deposito pode falhar: o Vault recusou, ou o arquivo de saldo nao pode ser gravado. Nesse caso o valor fica guardado na loja e e pago quando o dono entrar.
      */
-    private void paySeller(PlayerShop shop, Currency economy, double amount) {
+    private void paySeller(PlayerShop shop, Currency economy, double amount, String reason) {
         if (amount <= 0.0) {
             return;
         }
         try {
-            economy.deposit(Bukkit.getOfflinePlayer(shop.owner), amount);
+            economy.deposit(Bukkit.getOfflinePlayer(shop.owner), amount, reason);
         } catch (RuntimeException e) {
             shop.pending = cents(shop.pending + amount);
             save(shop);
@@ -526,7 +528,7 @@ final class Market {
             return;
         }
         try {
-            economy.deposit(player, amount);
+            economy.deposit(player, amount, message("extrato-pendente"));
             player.sendMessage(message("pendente-pago", "%total%", economy.format(amount)));
         } catch (RuntimeException e) {
             plugin.getLogger().log(Level.SEVERE, "Falha ao pagar vendas pendentes de " + player.getName(), e);
